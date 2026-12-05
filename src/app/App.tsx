@@ -1,15 +1,28 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes } from 'react-router';
 import { MessageScreen } from '@/components/common/screens';
+import { AppLayout } from '@/components/layout/AppLayout';
 import { readEnv } from '@/config/readEnv';
 import { AuthProvider } from '@/features/auth/AuthContext';
-import { HomePage } from '@/pages/HomePage';
+import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import { LoginPage } from '@/pages/LoginPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { SettingsPage } from '@/pages/SettingsPage';
 import { getServices } from '@/services/firebase/client';
 import { RouteGuard } from './guards';
+import { PAGES } from '@/config/navigation';
 
 const envResult = readEnv(import.meta.env);
 
 export function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
+function AppContent() {
   if (!envResult.ok) {
     return (
       <MessageScreen title="Setup needed">
@@ -29,8 +42,13 @@ export function App() {
             <Route path="/login" element={<LoginPage />} />
           </Route>
           <Route element={<RouteGuard route="private" />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route element={<AppLayout />}>
+              {PAGES.map(({ key, path }) => (
+                <Route key={key} path={path}
+                  element={key === 'settings' ? <SettingsPage /> : <PlaceholderPage page={key} />} />
+              ))}
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
           </Route>
         </Routes>
       </BrowserRouter>
