@@ -31,10 +31,12 @@ service cloud.firestore {
       return d.keys().hasOnly([
           'schemaVersion', 'trackId', 'category', 'type', 'name', 'date', 'source',
           'totalMarks', 'totalQuestions', 'durationMin', 'timeTakenMin', 'scoring',
-          'rank', 'result', 'remark', 'subjects', 'createdAt', 'updatedAt'])
+          'rank', 'result', 'remark', 'subjects', 'subjectIds', 'topicIds',
+          'createdAt', 'updatedAt'])
         && d.keys().hasAll([
           'schemaVersion', 'trackId', 'category', 'type', 'name', 'date', 'source',
-          'totalMarks', 'result', 'subjects', 'createdAt', 'updatedAt'])
+          'totalMarks', 'result', 'subjects', 'subjectIds', 'topicIds',
+          'createdAt', 'updatedAt'])
         && d.schemaVersion == 1
         && d.trackId in ['bcs', 'cse']
         && d.category in ['daily', 'combined', 'full']
@@ -52,6 +54,9 @@ service cloud.firestore {
         && d.result in ['pass', 'fail', 'na']
         && optString(d, 'remark', 2000)
         && d.subjects is list && d.subjects.size() >= 1 && d.subjects.size() <= 50
+        // Flat ID lists let the app find every exam that uses a subject or topic.
+        && d.subjectIds is list && d.subjectIds.size() >= 1 && d.subjectIds.size() <= 50
+        && d.topicIds is list && d.topicIds.size() <= 500
         && d.createdAt is number
         && d.updatedAt is number;
     }
@@ -63,11 +68,36 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
+    function validSyllabusFields(d) {
+      return d.trackId in ['bcs', 'cse']
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.order is int && d.order >= 0
+        && d.active is bool;
+    }
+
+    match /subjects/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['trackId', 'name', 'order', 'active'])
+        && request.resource.data.keys().hasAll(['trackId', 'name', 'order', 'active'])
+        && validSyllabusFields(request.resource.data)
+        && (resource == null || request.resource.data.trackId == resource.data.trackId);
+    }
+
+    match /topics/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['trackId', 'subjectId', 'name', 'order', 'active'])
+        && request.resource.data.keys().hasAll(['trackId', 'subjectId', 'name', 'order', 'active'])
+        && validSyllabusFields(request.resource.data)
+        && request.resource.data.subjectId is string
+        && (resource == null || (request.resource.data.trackId == resource.data.trackId
+          && request.resource.data.subjectId == resource.data.subjectId));
+    }
+
     // Admin only. Field validation is added in the phase that introduces each collection.
     match /settings/{id}          { allow read, write: if isAdmin(); }
     match /preparationTracks/{id} { allow read, write: if isAdmin(); }
-    match /subjects/{id}          { allow read, write: if isAdmin(); }
-    match /topics/{id}            { allow read, write: if isAdmin(); }
     match /examDefaults/{id}      { allow read, write: if isAdmin(); }
     match /goals/{id}             { allow read, write: if isAdmin(); }
 

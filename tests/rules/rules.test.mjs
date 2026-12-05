@@ -22,6 +22,7 @@ function token(uid) {
 
 function value(input) {
   if (typeof input === 'string') return { stringValue: input };
+  if (typeof input === 'boolean') return { booleanValue: input };
   if (Number.isInteger(input)) return { integerValue: String(input) };
   if (typeof input === 'number') return { doubleValue: input };
   if (Array.isArray(input)) return { arrayValue: { values: input.map(value) } };
@@ -41,7 +42,8 @@ async function call(method, path, uid, data) {
 // Test fixture only; lives in the throwaway emulator.
 const exam = {
   schemaVersion: 1, trackId: 'bcs', category: 'daily', type: 'mcq', name: 'Fixture', date: '2026-01-31',
-  source: 'test', totalMarks: 20, result: 'na', subjects: [{ subjectId: 's1' }], createdAt: 1, updatedAt: 1,
+  source: 'test', totalMarks: 20, result: 'na', subjects: [{ subjectId: 's1' }],
+  subjectIds: ['s1'], topicIds: [], createdAt: 1, updatedAt: 1,
 };
 const COLLECTIONS = ['settings', 'preparationTracks', 'subjects', 'topics', 'examDefaults', 'goals', 'exams'];
 
@@ -82,6 +84,7 @@ describe('firestore security rules', () => {
       'bad date': { ...exam, date: '31-01-2026' },
       'zero marks': { ...exam, totalMarks: 0 },
       'no subjects': { ...exam, subjects: [] },
+      'no subject IDs': { ...exam, subjectIds: [] },
       'negative penalty': { ...exam, scoring: { marksPerQuestion: 1, negativePerWrong: -1 } },
     };
     for (const [label, data] of Object.entries(invalid)) {
@@ -92,6 +95,20 @@ describe('firestore security rules', () => {
   it('keeps createdAt immutable', async () => {
     assert.equal(await call('PATCH', 'exams/fixed', ADMIN, exam), 200);
     assert.equal(await call('PATCH', 'exams/fixed', ADMIN, { ...exam, createdAt: 2 }), 403);
+  });
+
+  it('validates subjects and topics and keeps their parents fixed', async () => {
+    const subject = { trackId: 'bcs', name: 'Fixture', order: 0, active: true };
+    const topic = { ...subject, subjectId: 'ok' };
+    assert.equal(await call('PATCH', 'subjects/ok', ADMIN, subject), 200);
+    assert.equal(await call('PATCH', 'topics/ok', ADMIN, topic), 200);
+    assert.equal(await call('PATCH', 'subjects/ok', ADMIN, { ...subject, name: 'Renamed', active: false }), 200);
+    for (const bad of [{ name: '' }, { name: 'x'.repeat(81) }, { order: -1 }, { order: 1.5 }, { active: 'yes' }, { extra: 1 }]) {
+      assert.equal(await call('PATCH', 'subjects/bad', ADMIN, { ...subject, ...bad }), 403, JSON.stringify(bad));
+    }
+    assert.equal(await call('PATCH', 'subjects/ok', ADMIN, { ...subject, trackId: 'cse' }), 403);
+    assert.equal(await call('PATCH', 'topics/ok', ADMIN, { ...topic, subjectId: 'other' }), 403);
+    assert.equal(await call('DELETE', 'topics/ok', ADMIN), 200);
   });
 
   it('denies unknown collections and subcollections to the admin too', async () => {

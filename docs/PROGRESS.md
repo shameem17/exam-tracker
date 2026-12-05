@@ -5,9 +5,9 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | Phase | Status |
 | --- | --- |
 | 0 Architecture | done |
-| 1 Foundation and authentication | written, awaiting owner confirmation |
-| 2 Design system and layout | written, awaiting verification |
-| 3 Subjects and topics | not started |
+| 1 Foundation and authentication | released by owner |
+| 2 Design system and layout | released by owner (v0.2.0) |
+| 3 Subjects and topics | written, awaiting verification |
 | 4 Exam defaults | not started |
 | 5 Exam entry | not started |
 | 6 History and reports | not started |
@@ -36,9 +36,19 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | Sidebar, header, mobile drawer, themes | written; layout previewed with stand-in router, icons and auth |
 | Type check, build, run with real libraries | not run |
 
-Toasts and confirmation dialogs arrive with the first feature that needs them (Phase 3).
+## Phase 3 checklist
+| Item | Status |
+| --- | --- |
+| Names, ordering, stored-record validation, BCS preset | done (unit tests) |
+| Subjects & Topics page, dialogs, toasts | written; clicked through with an in-memory stand-in for Firestore |
+| Firestore reads and writes, delete-in-use check | written, not run |
+| New security rules and rules tests | written, not run |
+
+## Schema changes
+- Phase 3: exams gain `subjectIds` and `topicIds` (flat lists, used to block deleting used items). No exams existed, so no migration.
+- Tracks are fixed in `src/config/tracks.ts`; no `preparationTracks` documents are written.
+- The offline cache (cleared on logout) moves to Phase 7, when analytics reads many exams.
 
 ## Notes
 - Unit tests use Node's built-in test runner (via tsx) instead of Vitest.
-- No local Firestore cache yet; it arrives with the first stored data (Phase 3), cleared on logout.
 - Track IDs `bcs` and `cse` are listed in the rules; adding a track means updating the rules.

@@ -69,3 +69,25 @@ Phase 2 checks:
 - [ ] Log out works from the sidebar and the drawer.
 - [ ] Settings > Check access succeeds.
 - [ ] An unknown address such as /nope shows "Page not found".
+
+## Phase 3 upgrade and checks
+    npm install              # adds Zod; commit the updated package-lock.json
+    npm test
+    npm run test:rules
+    npm run deploy:rules     # required: the rules changed
+    npm run check:security
+    npm run typecheck
+    npm run dev
+
+- [ ] BCS is empty until you click the preset or add a subject. CSE has no preset.
+- [ ] Add, rename, reorder, disable and delete a subject and a topic; reload and confirm they persist.
+- [ ] A duplicate name is refused.
+- [ ] Switching BCS/CSE never shows the other track's items.
+- [ ] Offline (browser dev tools), a change reports that nothing was saved.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-3 -m "Phase 3: subjects and topics"
+    git tag v0.3.0
+    git push origin main --tags
