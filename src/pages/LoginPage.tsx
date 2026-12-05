@@ -1,6 +1,7 @@
 import { Eye, EyeOff, GraduationCap, Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CenteredScreen } from '@/components/common/screens';
+import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -31,6 +32,9 @@ export function LoginPage() {
 
   return (
     <CenteredScreen>
+      <div className="fixed top-4 right-4">
+        <ThemeSwitcher />
+      </div>
       <Card className="w-full max-w-sm space-y-6">
         <header className="space-y-1">
           <GraduationCap className="size-8 text-primary" aria-hidden />

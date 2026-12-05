@@ -50,14 +50,22 @@ This replaces the rules currently in your project.
 Then in the browser:
 - [ ] Opening http://localhost:5173/anything while signed out lands on the sign-in page.
 - [ ] A wrong password shows "Email or password is incorrect."
-- [ ] Your account signs in, and "Check access" succeeds.
+- [ ] Your account signs in, and Settings > "Check access" succeeds.
 - [ ] Reloading keeps you signed in.
 - [ ] Log out returns to sign in, and the Back button does not show the private page.
 - [ ] Optional: add a second user in the console and sign in with it: "Access denied". Delete it afterwards.
 
-## 10. When everything passes, record the release
-    git add package-lock.json
-    git commit -m "Lock dependency versions"
+## 10. Releases
+Each phase is built on its own branch. After verifying it:
+
     git switch main
-    git merge --no-ff phase-1 -m "Phase 1: foundation and authentication"
-    git tag v0.1.0
+    git merge --no-ff phase-2 -m "Phase 2: design system and layout"
+    git tag v0.2.0
+
+Phase 2 checks:
+- [ ] All nine sidebar items open, with matching title and breadcrumb.
+- [ ] Light, Dark and System themes work and survive a reload.
+- [ ] Narrow window: the menu button opens the drawer; Escape and tapping outside close it.
+- [ ] Log out works from the sidebar and the drawer.
+- [ ] Settings > Check access succeeds.
+- [ ] An unknown address such as /nope shows "Page not found".
