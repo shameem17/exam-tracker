@@ -28,7 +28,7 @@ export const PAGES: readonly PageInfo[] = [
   { key: 'goals', path: '/goals', label: 'Goals & Targets', phase: 10,
     description: 'Weekly, monthly, subject and topic targets.' },
   { key: 'settings', path: '/settings', label: 'Settings', phase: 2,
-    description: 'Appearance and account.' },
+    description: 'Exam defaults, appearance and account.' },
   { key: 'backup', path: '/backup', label: 'Data Backup', phase: 11,
     description: 'Export and restore your data.' },
 ];

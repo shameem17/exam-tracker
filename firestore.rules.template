@@ -95,10 +95,25 @@ service cloud.firestore {
           && request.resource.data.subjectId == resource.data.subjectId));
     }
 
+    function validExamDefaults(d) {
+      return d.keys().hasOnly([
+          'totalMarks', 'totalQuestions', 'durationMin', 'marksPerQuestion', 'negativePerWrong'])
+        && (!('totalMarks' in d) || (d.totalMarks is number && d.totalMarks > 0))
+        && (!('totalQuestions' in d) || (d.totalQuestions is int && d.totalQuestions > 0))
+        && (!('durationMin' in d) || (d.durationMin is int && d.durationMin > 0))
+        && (!('marksPerQuestion' in d) || (d.marksPerQuestion is number && d.marksPerQuestion > 0))
+        && optNonNegative(d, 'negativePerWrong');
+    }
+
+    match /examDefaults/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && id.matches('(bcs|cse)_(daily|combined|full)')
+        && validExamDefaults(request.resource.data);
+    }
+
     // Admin only. Field validation is added in the phase that introduces each collection.
     match /settings/{id}          { allow read, write: if isAdmin(); }
     match /preparationTracks/{id} { allow read, write: if isAdmin(); }
-    match /examDefaults/{id}      { allow read, write: if isAdmin(); }
     match /goals/{id}             { allow read, write: if isAdmin(); }
 
     // Everything else is denied.

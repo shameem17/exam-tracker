@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
+import { TrackSwitcher } from '@/components/common/TrackSwitcher';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -98,16 +99,7 @@ export function SubjectsPage() {
       <PageHeader title={label} description={description} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Preparation track" className="inline-flex rounded-md border border-border bg-card p-0.5">
-          {TRACKS.map((track) => (
-            <button key={track.id} type="button" aria-pressed={track.id === trackId}
-              onClick={() => setParams({ track: track.id })}
-              className={cn('h-8 rounded px-5 text-sm font-medium text-muted-foreground',
-                track.id === trackId && 'bg-primary text-primary-foreground')}>
-              {track.label}
-            </button>
-          ))}
-        </div>
+        <TrackSwitcher value={trackId} onChange={(track) => setParams({ track })} />
         {status === 'ready' && (
           <Button onClick={() => setDialog({ type: 'addSubject' })}>
             <Plus aria-hidden /> Add subject

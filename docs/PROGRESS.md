@@ -7,8 +7,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 0 Architecture | done |
 | 1 Foundation and authentication | released by owner |
 | 2 Design system and layout | released by owner (v0.2.0) |
-| 3 Subjects and topics | written, awaiting verification |
-| 4 Exam defaults | not started |
+| 3 Subjects and topics | released by owner |
+| 4 Exam defaults | written, awaiting verification |
 | 5 Exam entry | not started |
 | 6 History and reports | not started |
 | 7 Dashboards and analytics | not started |
@@ -44,7 +44,18 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | Firestore reads and writes, delete-in-use check | written, not run |
 | New security rules and rules tests | written, not run |
 
+## Phase 4 checklist
+| Item | Status |
+| --- | --- |
+| Starting values, input parsing, warnings, keep-what-you-typed rules | done (unit tests) |
+| Exam defaults in Settings | written; clicked through with an in-memory stand-in for Firestore |
+| Real Firestore save/reset, new security rules | written, not run |
+| Applying defaults to new exams | arrives with the exam form (Phase 5) |
+
+Unsaved defaults warn on reload or tab close, not when switching pages inside the app.
+
 ## Schema changes
+- Phase 4: `examDefaults/{track}_{category}` holds five optional numbers. A saved record replaces the starting values.
 - Phase 3: exams gain `subjectIds` and `topicIds` (flat lists, used to block deleting used items). No exams existed, so no migration.
 - Tracks are fixed in `src/config/tracks.ts`; no `preparationTracks` documents are written.
 - The offline cache (cleared on logout) moves to Phase 7, when analytics reads many exams.

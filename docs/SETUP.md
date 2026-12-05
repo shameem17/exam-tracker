@@ -91,3 +91,27 @@ When all pass:
     git merge --no-ff phase-3 -m "Phase 3: subjects and topics"
     git tag v0.3.0
     git push origin main --tags
+
+## Phase 4 upgrade and checks
+No new packages.
+
+    npm test
+    npm run test:rules
+    npm run deploy:rules     # required: the rules changed
+    npm run typecheck
+    npm run build
+    npm run dev
+
+In Settings > Exam defaults:
+- [ ] BCS Full Model Test starts with 200 marks and 90 minutes; the others are blank.
+- [ ] Save a value, reload, and it is still there. Clear it, save, and it stays blank.
+- [ ] Negative marks accepts 0 and 0.25; letters and minus signs are refused.
+- [ ] Switching BCS/CSE keeps unsaved typing.
+- [ ] Reset returns the starting values after confirmation.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-4 -m "Phase 4: exam defaults"
+    git tag v0.4.0
+    git push origin main --tags

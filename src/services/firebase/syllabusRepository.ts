@@ -6,15 +6,11 @@ import {
   parseSubject, parseTopic, type Subject, type SubjectData, type Topic, type TopicData,
 } from '@/domain/models/syllabus';
 import type { OrderChange } from '@/domain/syllabus';
+import { requireOnline } from './requireOnline';
 
 export type SyllabusKind = 'subjects' | 'topics';
 export type DeleteResult = 'deleted' | 'in-use';
 type Listener<T> = (items: T[], unreadable: number) => void;
-
-// Without a local cache a write never settles while offline, so fail early instead.
-function requireOnline() {
-  if (!navigator.onLine) throw Object.assign(new Error('offline'), { code: 'unavailable' });
-}
 
 export function createSyllabusRepository(db: Firestore) {
   function watch<T>(kind: SyllabusKind, parse: (id: string, data: unknown) => T | null,

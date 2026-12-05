@@ -3,6 +3,7 @@ import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
 import { Card } from '@/components/ui/card';
 import { getPage } from '@/config/navigation';
 import { useAuth } from '@/features/auth/AuthContext';
+import { ExamDefaultsSection } from '@/features/defaults/ExamDefaultsSection';
 import { DatabaseCheck } from '@/features/settings/DatabaseCheck';
 
 export function SettingsPage() {
@@ -11,7 +12,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title={label} description={description} />
-      <div className="max-w-2xl space-y-4">
+      <div className="max-w-4xl space-y-4">
+        <ExamDefaultsSection />
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Appearance</h2>

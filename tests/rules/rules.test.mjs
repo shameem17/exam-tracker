@@ -111,6 +111,16 @@ describe('firestore security rules', () => {
     assert.equal(await call('DELETE', 'topics/ok', ADMIN), 200);
   });
 
+  it('validates exam defaults', async () => {
+    assert.equal(await call('PATCH', 'examDefaults/bcs_full', ADMIN, { totalMarks: 200, durationMin: 90 }), 200);
+    assert.equal(await call('PATCH', 'examDefaults/cse_daily', ADMIN, { marksPerQuestion: 1.5, negativePerWrong: 0 }), 200);
+    for (const bad of [{ totalMarks: 0 }, { durationMin: 1.5 }, { negativePerWrong: -1 }, { totalMarks: '200' }, { extra: 1 }]) {
+      assert.equal(await call('PATCH', 'examDefaults/bcs_daily', ADMIN, bad), 403, JSON.stringify(bad));
+    }
+    assert.equal(await call('PATCH', 'examDefaults/bcs_weekly', ADMIN, { totalMarks: 10 }), 403);
+    assert.equal(await call('DELETE', 'examDefaults/bcs_full', ADMIN), 200);
+  });
+
   it('denies unknown collections and subcollections to the admin too', async () => {
     assert.equal(await call('GET', 'anything/x', ADMIN), 403);
     assert.equal(await call('GET', 'exams/ok/private/x', ADMIN), 403);
