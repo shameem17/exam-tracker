@@ -1,0 +1,63 @@
+# Setup guide
+
+Menu names in Firebase Console can change slightly over time.
+
+## 1. Firebase project
+You already have `study-management-ddca8`. Open https://console.firebase.google.com and select it. Stay on the Spark plan.
+(For a new project: Add project, name it, Google Analytics off, then add a Web app and copy its config.)
+
+## 2. Enable Email/Password
+Authentication > Get started > Sign-in method > Email/Password > enable the first switch only > Save.
+
+## 3. Create your admin account
+Authentication > Users > Add user. Enter your email and a long unique password.
+
+## 4. Copy your UID
+In the same Users table, copy the **User UID**.
+
+## 5. Disable public sign-up (do not skip)
+Authentication > Settings > User actions:
+- Untick **Enable create (sign-up)**.
+- Untick **Enable delete**.
+- Keep **Email enumeration protection** ticked.
+
+Do this after step 3. If any other users are listed, delete them.
+
+## 6. Create the database
+Firestore Database > Create database > Standard edition, database ID `(default)`,
+a nearby region (for example `asia-south1`, Mumbai) > **Production mode**.
+The region cannot be changed later. If a database already exists, continue to step 8.
+
+## 7. Environment variables
+`.env.local` already holds your web config. Paste the UID after `VITE_ADMIN_UID=`.
+If the file is missing, copy `.env.example` to `.env.local` and fill every line.
+`.env.local` is ignored by Git.
+
+## 8. Deploy the security rules
+    npm install -g firebase-tools
+    firebase login
+    npm run deploy:rules
+
+This replaces the rules currently in your project.
+
+## 9. Verify
+    npm test
+    npm run test:rules
+    npm run check:security     # all lines must say PASS
+    npm run typecheck
+    npm run dev
+
+Then in the browser:
+- [ ] Opening http://localhost:5173/anything while signed out lands on the sign-in page.
+- [ ] A wrong password shows "Email or password is incorrect."
+- [ ] Your account signs in, and "Check access" succeeds.
+- [ ] Reloading keeps you signed in.
+- [ ] Log out returns to sign in, and the Back button does not show the private page.
+- [ ] Optional: add a second user in the console and sign in with it: "Access denied". Delete it afterwards.
+
+## 10. When everything passes, record the release
+    git add package-lock.json
+    git commit -m "Lock dependency versions"
+    git switch main
+    git merge --no-ff phase-1 -m "Phase 1: foundation and authentication"
+    git tag v0.1.0

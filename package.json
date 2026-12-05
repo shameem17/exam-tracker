@@ -1,0 +1,41 @@
+{
+  "name": "exam-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --import tsx --test \"tests/unit/**/*.test.ts\"",
+    "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-exam-tracker \"node --test tests/rules/rules.test.mjs\"",
+    "build:rules": "node scripts/build-rules.mjs",
+    "deploy:rules": "node scripts/build-rules.mjs && firebase deploy --only firestore:rules",
+    "check:security": "node scripts/check-security.mjs"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "firebase": "^13.0.0",
+    "lucide-react": "^0.575.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-is": "^19.2.0",
+    "react-router": "^7.9.0",
+    "recharts": "^3.0.0",
+    "tailwind-merge": "^3.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.0"
+  }
+}

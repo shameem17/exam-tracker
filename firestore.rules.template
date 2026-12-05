@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Source of truth. firestore.rules is generated from this file by scripts/build-rules.mjs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == '__ADMIN_UID__';
+    }
+
+    function optString(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+
+    function optNonNegative(d, key) {
+      return !(key in d) || (d[key] is number && d[key] >= 0);
+    }
+
+    function validScoring(d) {
+      return !('scoring' in d) || (
+        d.scoring is map
+        && d.scoring.keys().hasOnly(['marksPerQuestion', 'negativePerWrong'])
+        && d.scoring.keys().hasAll(['marksPerQuestion', 'negativePerWrong'])
+        && d.scoring.marksPerQuestion is number && d.scoring.marksPerQuestion >= 0
+        && d.scoring.negativePerWrong is number && d.scoring.negativePerWrong >= 0
+      );
+    }
+
+    // Rules cannot loop over lists, so each subject result is validated in the app.
+    function validExam(d) {
+      return d.keys().hasOnly([
+          'schemaVersion', 'trackId', 'category', 'type', 'name', 'date', 'source',
+          'totalMarks', 'totalQuestions', 'durationMin', 'timeTakenMin', 'scoring',
+          'rank', 'result', 'remark', 'subjects', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll([
+          'schemaVersion', 'trackId', 'category', 'type', 'name', 'date', 'source',
+          'totalMarks', 'result', 'subjects', 'createdAt', 'updatedAt'])
+        && d.schemaVersion == 1
+        && d.trackId in ['bcs', 'cse']
+        && d.category in ['daily', 'combined', 'full']
+        && d.type in ['mcq', 'subjective', 'mixed']
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && d.date is string
+        && d.date.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && d.source is string && d.source.size() <= 120
+        && d.totalMarks is number && d.totalMarks > 0
+        && optNonNegative(d, 'totalQuestions')
+        && optNonNegative(d, 'durationMin')
+        && optNonNegative(d, 'timeTakenMin')
+        && optNonNegative(d, 'rank')
+        && validScoring(d)
+        && d.result in ['pass', 'fail', 'na']
+        && optString(d, 'remark', 2000)
+        && d.subjects is list && d.subjects.size() >= 1 && d.subjects.size() <= 50
+        && d.createdAt is number
+        && d.updatedAt is number;
+    }
+
+    match /exams/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && validExam(request.resource.data);
+      allow update: if isAdmin() && validExam(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Admin only. Field validation is added in the phase that introduces each collection.
+    match /settings/{id}          { allow read, write: if isAdmin(); }
+    match /preparationTracks/{id} { allow read, write: if isAdmin(); }
+    match /subjects/{id}          { allow read, write: if isAdmin(); }
+    match /topics/{id}            { allow read, write: if isAdmin(); }
+    match /examDefaults/{id}      { allow read, write: if isAdmin(); }
+    match /goals/{id}             { allow read, write: if isAdmin(); }
+
+    // Everything else is denied.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

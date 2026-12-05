@@ -1,0 +1,101 @@
+// Run with: npm run test:rules  (needs firebase-tools and Java 21+)
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { before, describe, it } from 'node:test';
+import { renderRules } from '../../scripts/lib/rules.mjs';
+
+const HOST = process.env.FIRESTORE_EMULATOR_HOST;
+const PROJECT = 'demo-exam-tracker';
+const ADMIN = 'TestAdminUid0000000000000001';
+const OTHER = 'TestOtherUid0000000000000002';
+const base = `http://${HOST}/v1/projects/${PROJECT}/databases/(default)/documents`;
+
+/** The emulator accepts unsigned tokens, which lets tests act as any UID. */
+function token(uid) {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  return `${part({ alg: 'none', typ: 'JWT' })}.${part({
+    iss: `https://securetoken.google.com/${PROJECT}`, aud: PROJECT, sub: uid, user_id: uid,
+    iat: now, exp: now + 3600, auth_time: now, firebase: { sign_in_provider: 'password', identities: {} },
+  })}.`;
+}
+
+function value(input) {
+  if (typeof input === 'string') return { stringValue: input };
+  if (Number.isInteger(input)) return { integerValue: String(input) };
+  if (typeof input === 'number') return { doubleValue: input };
+  if (Array.isArray(input)) return { arrayValue: { values: input.map(value) } };
+  return { mapValue: { fields: fields(input) } };
+}
+const fields = (object) => Object.fromEntries(Object.entries(object).map(([k, v]) => [k, value(v)]));
+
+async function call(method, path, uid, data) {
+  const res = await fetch(`${base}/${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(uid ? { Authorization: `Bearer ${token(uid)}` } : {}) },
+    body: data ? JSON.stringify({ fields: fields(data) }) : undefined,
+  });
+  return res.status;
+}
+
+// Test fixture only; lives in the throwaway emulator.
+const exam = {
+  schemaVersion: 1, trackId: 'bcs', category: 'daily', type: 'mcq', name: 'Fixture', date: '2026-01-31',
+  source: 'test', totalMarks: 20, result: 'na', subjects: [{ subjectId: 's1' }], createdAt: 1, updatedAt: 1,
+};
+const COLLECTIONS = ['settings', 'preparationTracks', 'subjects', 'topics', 'examDefaults', 'goals', 'exams'];
+
+describe('firestore security rules', () => {
+  before(async () => {
+    assert.ok(HOST, 'Run through: npm run test:rules');
+    const template = readFileSync(new URL('../../firestore.rules.template', import.meta.url), 'utf8');
+    const res = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}:securityRules`, {
+      method: 'PUT',
+      body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: renderRules(template, ADMIN) }] } }),
+    });
+    assert.equal(res.status, 200, `rules failed to load: ${await res.text()}`);
+  });
+
+  it('denies signed-out users and other UIDs everywhere', async () => {
+    for (const name of COLLECTIONS) {
+      for (const uid of [null, OTHER]) {
+        assert.equal(await call('GET', `${name}/x`, uid), 403, `read ${name} as ${uid}`);
+        assert.equal(await call('GET', name, uid), 403, `list ${name} as ${uid}`);
+        assert.equal(await call('PATCH', `${name}/x`, uid, exam), 403, `write ${name} as ${uid}`);
+        assert.equal(await call('DELETE', `${name}/x`, uid), 403, `delete ${name} as ${uid}`);
+      }
+    }
+  });
+
+  it('lets the admin create, read, update and delete a valid exam', async () => {
+    assert.equal(await call('PATCH', 'exams/ok', ADMIN, exam), 200);
+    assert.equal(await call('GET', 'exams/ok', ADMIN), 200);
+    assert.equal(await call('PATCH', 'exams/ok', ADMIN, { ...exam, updatedAt: 2 }), 200);
+    assert.equal(await call('DELETE', 'exams/ok', ADMIN), 200);
+  });
+
+  it('rejects invalid exams even from the admin', async () => {
+    const invalid = {
+      'unknown field': { ...exam, extra: 'x' },
+      'bad track': { ...exam, trackId: 'other' },
+      'bad category': { ...exam, category: 'weekly' },
+      'bad date': { ...exam, date: '31-01-2026' },
+      'zero marks': { ...exam, totalMarks: 0 },
+      'no subjects': { ...exam, subjects: [] },
+      'negative penalty': { ...exam, scoring: { marksPerQuestion: 1, negativePerWrong: -1 } },
+    };
+    for (const [label, data] of Object.entries(invalid)) {
+      assert.equal(await call('PATCH', 'exams/bad', ADMIN, data), 403, label);
+    }
+  });
+
+  it('keeps createdAt immutable', async () => {
+    assert.equal(await call('PATCH', 'exams/fixed', ADMIN, exam), 200);
+    assert.equal(await call('PATCH', 'exams/fixed', ADMIN, { ...exam, createdAt: 2 }), 403);
+  });
+
+  it('denies unknown collections and subcollections to the admin too', async () => {
+    assert.equal(await call('GET', 'anything/x', ADMIN), 403);
+    assert.equal(await call('GET', 'exams/ok/private/x', ADMIN), 403);
+  });
+});
