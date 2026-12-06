@@ -39,7 +39,7 @@ export function AppLayout() {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-border lg:block print:hidden">
         <Sidebar />
       </aside>
 
@@ -55,8 +55,8 @@ export function AppLayout() {
         </div>
       </dialog>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
+      <div className="lg:pl-64 print:pl-0">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4 sm:px-6 print:hidden">
           <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
             className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-muted lg:hidden">
             <Menu className="size-5" aria-hidden />
@@ -86,7 +86,7 @@ export function AppLayout() {
           <ThemeSwitcher />
         </header>
 
-        <main id="content" className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <main id="content" className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8 print:p-0">
           <Outlet />
         </main>
       </div>

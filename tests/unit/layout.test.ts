@@ -19,6 +19,10 @@ describe('navigation', () => {
   it('places the entry form under Exam History', () => {
     assert.deepEqual(getBreadcrumbs('/exams/new').map((c) => c.label), ['Dashboard', 'Exam History', 'Record exam']);
   });
+  it('builds report and edit breadcrumbs', () => {
+    assert.deepEqual(getBreadcrumbs('/exams/abc').map((c) => c.label), ['Dashboard', 'Exam History', 'Exam report']);
+    assert.equal(getBreadcrumbs('/exams/abc/edit').at(-2)?.path, '/exams/abc');
+  });
   it('treats unknown paths and tracks as not found', () => {
     assert.equal(findPage('/track/other'), undefined);
     assert.equal(getBreadcrumbs('/nope').at(-1)?.label, 'Page not found');

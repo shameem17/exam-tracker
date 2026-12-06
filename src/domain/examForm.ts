@@ -202,7 +202,8 @@ const compact = <T extends object>(value: T): T =>
 
 export function checkExamForm(
   form: ExamForm, subjects: readonly Subject[], topics: readonly Topic[],
-  meta: { now: number; today: string; knownSources?: readonly string[] },
+  /** `createdAt` is given when editing, so the original is kept. */
+  meta: { now: number; today: string; knownSources?: readonly string[]; createdAt?: number },
 ): FormCheck {
   const errors: Errors = {};
   const warnings: string[] = [];
@@ -339,7 +340,7 @@ export function checkExamForm(
     totalMarks: totalMarks!, totalQuestions, durationMin, timeTakenMin, scoring, rank,
     result: form.result, remark, subjects: results,
     subjectIds: results.map((s) => s.subjectId), topicIds: results.flatMap((s) => s.topicIds),
-    createdAt: meta.now, updatedAt: meta.now,
+    createdAt: meta.createdAt ?? meta.now, updatedAt: meta.now,
   });
   // `source` is stored even when empty.
   const parsed = examSchema.safeParse({ ...candidate, source });

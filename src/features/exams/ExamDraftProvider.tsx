@@ -1,6 +1,4 @@
-import {
-  createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction,
-} from 'react';
+import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { ExamForm } from '@/domain/examForm';
 
 export interface ExamDraft {
@@ -8,14 +6,17 @@ export interface ExamDraft {
   id: string;
   step: number;
   form: ExamForm;
+  /** Editing only: the version of the exam these changes started from. */
+  baseUpdatedAt?: number;
 }
 
-const DraftContext = createContext<[ExamDraft | null, Dispatch<SetStateAction<ExamDraft | null>>] | null>(null);
+type Drafts = Record<string, ExamDraft>;
+const DraftContext = createContext<[Drafts, Dispatch<SetStateAction<Drafts>>] | null>(null);
 
-/** Keeps an unsaved exam while you visit other pages. Memory only: logout or reload clears it. */
+/** Keeps unsaved work while you visit other pages. Memory only: logout or reload clears it. */
 export function ExamDraftProvider({ children }: { children: ReactNode }) {
-  const state = useState<ExamDraft | null>(null);
-  const unsaved = state[0] !== null;
+  const state = useState<Drafts>({});
+  const unsaved = Object.keys(state[0]).length > 0;
 
   useEffect(() => {
     if (!unsaved) return;
@@ -27,8 +28,14 @@ export function ExamDraftProvider({ children }: { children: ReactNode }) {
   return <DraftContext.Provider value={state}>{children}</DraftContext.Provider>;
 }
 
-export function useExamDraft() {
+/** `key` is 'new' or the id of the exam being edited. Setting null discards the draft. */
+export function useExamDraft(key: string) {
   const context = useContext(DraftContext);
   if (!context) throw new Error('useExamDraft must be used inside ExamDraftProvider');
-  return context;
+  const [drafts, setDrafts] = context;
+  const set = (draft: ExamDraft | null) => setDrafts((all) => {
+    const { [key]: _removed, ...rest } = all;
+    return draft ? { ...rest, [key]: draft } : rest;
+  });
+  return [drafts[key] ?? null, set] as const;
 }

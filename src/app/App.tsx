@@ -5,6 +5,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { readEnv } from '@/config/readEnv';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ExamDraftProvider } from '@/features/exams/ExamDraftProvider';
+import { ExamsProvider } from '@/features/exams/ExamsProvider';
+import { EditExamPage } from '@/pages/EditExamPage';
+import { HistoryPage } from '@/pages/HistoryPage';
+import { ReportPage } from '@/pages/ReportPage';
 import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import { ToastProvider } from '@/features/toast/ToastProvider';
 import { LoginPage } from '@/pages/LoginPage';
@@ -21,6 +25,7 @@ const envResult = readEnv(import.meta.env);
 
 // Sections without an entry here show their empty state.
 const BUILT_PAGES: Partial<Record<NavKey, ReactNode>> = {
+  exams: <HistoryPage />,
   subjects: <SubjectsPage />,
   settings: <SettingsPage />,
 };
@@ -55,9 +60,11 @@ function AppContent() {
             <Route path="/login" element={<LoginPage />} />
           </Route>
           <Route element={<RouteGuard route="private" />}>
-            {/* The draft lives only while you are signed in. */}
-            <Route element={<ExamDraftProvider><AppLayout /></ExamDraftProvider>}>
+            {/* Drafts and loaded exams live only while you are signed in. */}
+            <Route element={<ExamsProvider><ExamDraftProvider><AppLayout /></ExamDraftProvider></ExamsProvider>}>
               <Route path={NEW_EXAM_PATH} element={<NewExamPage />} />
+              <Route path="/exams/:id" element={<ReportPage />} />
+              <Route path="/exams/:id/edit" element={<EditExamPage />} />
               {PAGES.map(({ key, path }) => (
                 <Route key={key} path={path}
                   element={BUILT_PAGES[key] ?? <PlaceholderPage page={key} />} />

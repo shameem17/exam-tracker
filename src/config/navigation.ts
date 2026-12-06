@@ -34,6 +34,7 @@ export const PAGES: readonly PageInfo[] = [
 ];
 
 export const NEW_EXAM_PATH = '/exams/new';
+export const examPath = (id: string) => `/exams/${id}`;
 
 export function getPage(key: NavKey): PageInfo {
   return PAGES.find((page) => page.key === key)!;
@@ -50,9 +51,16 @@ export interface Crumb {
 }
 
 export function getBreadcrumbs(pathname: string): Crumb[] {
-  if (pathname.replace(/\/+$/, '') === NEW_EXAM_PATH) {
-    const history = getPage('exams');
-    return [{ label: 'Dashboard', path: '/' }, { label: history.label, path: history.path }, { label: 'Record exam' }];
+  const history = getPage('exams');
+  const underHistory = (...rest: Crumb[]): Crumb[] =>
+    [{ label: 'Dashboard', path: '/' }, { label: history.label, path: history.path }, ...rest];
+  const clean = pathname.replace(/\/+$/, '');
+  if (clean === NEW_EXAM_PATH) return underHistory({ label: 'Record exam' });
+  const exam = /^\/exams\/([^/]+)(\/edit)?$/.exec(clean);
+  if (exam) {
+    return exam[2]
+      ? underHistory({ label: 'Exam report', path: examPath(exam[1]!) }, { label: 'Edit exam' })
+      : underHistory({ label: 'Exam report' });
   }
   const page = findPage(pathname);
   if (page?.key === 'dashboard') return [{ label: page.label }];

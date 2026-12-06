@@ -9,8 +9,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 2 Design system and layout | released by owner (v0.2.0) |
 | 3 Subjects and topics | released by owner |
 | 4 Exam defaults | released by owner |
-| 5 Exam entry | written, awaiting verification |
-| 6 History and reports | not started |
+| 5 Exam entry | released by owner |
+| 6 History and reports | written, awaiting verification |
 | 7 Dashboards and analytics | not started |
 | 8 Visualizations | not started |
 | 9 Weakness analysis | not started |
@@ -64,7 +64,16 @@ Unsaved defaults warn on reload or tab close, not when switching pages inside th
 
 Editing and deleting saved exams belong to Phase 6.
 
+## Phase 6 checklist
+| Item | Status |
+| --- | --- |
+| Filtering, sorting, paging, report figures, edit round trip, export | done (unit tests) |
+| History, report, edit, delete, JSON export screens | written; clicked through with stand-in database, router and icons |
+| Edit transaction and delete against real Firestore | not run |
+| Type check of the whole app, build | not run |
+
 ## Schema changes
+- Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.
 - Phase 4: `examDefaults/{track}_{category}` holds five optional numbers. A saved record replaces the starting values.
 - Phase 3: exams gain `subjectIds` and `topicIds` (flat lists, used to block deleting used items). No exams existed, so no migration.

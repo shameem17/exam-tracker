@@ -142,3 +142,29 @@ When all pass:
     git merge --no-ff phase-5 -m "Phase 5: exam entry"
     git tag v0.5.0
     git push origin main --tags
+
+## Phase 6 upgrade and checks
+No new packages and no rule changes.
+
+    npm install
+    npm test
+    npm run test:rules
+    npm run typecheck
+    npm run build
+    npm run dev
+
+- [ ] Exam History lists the exams you recorded, with the same score and accuracy as when saved.
+- [ ] Search, each filter, sorting and "Back to history" behave as expected.
+- [ ] Open a report and compare its figures with your own calculation.
+- [ ] Edit an exam, save, and confirm in Firebase Console that `createdAt` did not change.
+- [ ] Open Edit in two tabs, save in one: the other refuses to overwrite.
+- [ ] Delete a test exam; Cancel keeps it, Delete removes it from Firestore.
+- [ ] Export all (JSON) downloads a file containing every exam. Keep it private.
+- [ ] Offline, saving an edit or deleting reports that nothing changed.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-6 -m "Phase 6: history and reports"
+    git tag v0.6.0
+    git push origin main --tags
