@@ -1,3 +1,4 @@
+import { BarChart3 } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadError, Loading } from '@/components/common/LoadState';
@@ -107,7 +108,7 @@ export function AnalyticsView({ view, fixedTrack }: { view: View; fixedTrack?: T
       </p>
 
       {summary.count === 0 ? (
-        <EmptyState title="No exams in this view">
+        <EmptyState icon={<BarChart3 aria-hidden />} title="No exams in this view">
           {a.scopedAll.length === 0
             ? <>Nothing is recorded for {query.track.toUpperCase()} yet. <Link className="font-medium text-primary underline" to={NEW_EXAM_PATH}>Record an exam</Link>.</>
             : 'Try another category or a wider date range.'}

@@ -1,3 +1,4 @@
+import { BarChart3 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadError, Loading } from '@/components/common/LoadState';
@@ -42,7 +43,7 @@ export function SubjectAnalyticsPage() {
       <Link to={`/analytics?track=${query.track}&category=${query.category}`} className="text-sm font-medium text-primary underline">← All subjects</Link>
       <AnalyticsFilters query={query} sources={[]} showDetail={false} onChange={a.update} />
       {!stat ? (
-        <EmptyState title={`No ${category} results for ${name}`}>Try another category or a wider date range.</EmptyState>
+        <EmptyState icon={<BarChart3 aria-hidden />} title={`No ${category} results for ${name}`}>Try another category or a wider date range.</EmptyState>
       ) : (
         <>
           <Section title="Overview">
