@@ -19,12 +19,12 @@ export const mcqMarks = (p: McqPart, s: Scoring) => p.correct * s.marksPerQuesti
 
 /** Correct out of attempted. Null when nothing was attempted. */
 export function accuracy(correct: number, wrong: number): number | null {
-  return correct + wrong > 0 ? (correct / (correct + wrong)) * 100 : null;
+  return correct + wrong > 0 ? (correct * 100) / (correct + wrong) : null;
 }
 
 /** Obtained out of total marks. Can be negative. Null when there is no total. */
 export function scorePercentage(obtained: number, total: number): number | null {
-  return total > 0 ? (obtained / total) * 100 : null;
+  return total > 0 ? (obtained * 100) / total : null;
 }
 
 export interface Totals {

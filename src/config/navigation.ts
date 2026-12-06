@@ -34,6 +34,7 @@ export const PAGES: readonly PageInfo[] = [
 ];
 
 export const NEW_EXAM_PATH = '/exams/new';
+export const SUBJECT_ANALYTICS = '/analytics/subject';
 export const examPath = (id: string) => `/exams/${id}`;
 
 export function getPage(key: NavKey): PageInfo {
@@ -61,6 +62,9 @@ export function getBreadcrumbs(pathname: string): Crumb[] {
     return exam[2]
       ? underHistory({ label: 'Exam report', path: examPath(exam[1]!) }, { label: 'Edit exam' })
       : underHistory({ label: 'Exam report' });
+  }
+  if (clean.startsWith(`${SUBJECT_ANALYTICS}/`)) {
+    return [{ label: 'Dashboard', path: '/' }, { label: getPage('analytics').label, path: '/analytics' }, { label: 'Subject' }];
   }
   const page = findPage(pathname);
   if (page?.key === 'dashboard') return [{ label: page.label }];

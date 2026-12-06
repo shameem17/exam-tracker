@@ -4,6 +4,8 @@ import { toRow } from './examHistory.ts';
 import { EPSILON, type Exam, type SubjectResult } from './models/exam.ts';
 
 export interface TopicRow {
+  /** Absent on the "Unspecified" remainder. */
+  topicId?: string;
   label: string;
   /** Null when the topic was tagged but no figures can be attributed to it. */
   totals: Totals | null;
@@ -21,12 +23,12 @@ export function topicRows(
   const whole = partTotals(subject.mcq, subject.written, scoring);
   if (subject.topics.length === 0) {
     return subject.topicIds.length === 1
-      ? [{ label: topicName(subject.topicIds[0]!), totals: whole, note: 'Only topic of this subject' }]
-      : subject.topicIds.map((id) => ({ label: topicName(id), totals: null, note: 'No breakdown entered' }));
+      ? [{ topicId: subject.topicIds[0]!, label: topicName(subject.topicIds[0]!), totals: whole, note: 'Only topic of this subject' }]
+      : subject.topicIds.map((id) => ({ topicId: id, label: topicName(id), totals: null, note: 'No breakdown entered' }));
   }
 
   const rows: TopicRow[] = subject.topics.map((t) => ({
-    label: t.topicName, totals: partTotals(t.mcq, t.written, scoring),
+    topicId: t.topicId, label: t.topicName, totals: partTotals(t.mcq, t.written, scoring),
   }));
   const rest = { ...whole };
   for (const { totals } of rows) {
@@ -34,7 +36,7 @@ export function topicRows(
   }
   for (const id of subject.topicIds) {
     if (!subject.topics.some((t) => t.topicId === id)) {
-      rows.push({ label: topicName(id), totals: null, note: 'No breakdown entered' });
+      rows.push({ topicId: id, label: topicName(id), totals: null, note: 'No breakdown entered' });
     }
   }
   if (rest.questions > 0 || rest.marks > EPSILON) rows.push({ label: 'Unspecified', totals: rest });

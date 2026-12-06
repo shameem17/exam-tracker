@@ -6,6 +6,10 @@ import { readEnv } from '@/config/readEnv';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ExamDraftProvider } from '@/features/exams/ExamDraftProvider';
 import { ExamsProvider } from '@/features/exams/ExamsProvider';
+import { AnalyticsPage } from '@/pages/AnalyticsPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+import { SubjectAnalyticsPage } from '@/pages/SubjectAnalyticsPage';
+import { TrackPage } from '@/pages/TrackPage';
 import { EditExamPage } from '@/pages/EditExamPage';
 import { HistoryPage } from '@/pages/HistoryPage';
 import { ReportPage } from '@/pages/ReportPage';
@@ -25,6 +29,10 @@ const envResult = readEnv(import.meta.env);
 
 // Sections without an entry here show their empty state.
 const BUILT_PAGES: Partial<Record<NavKey, ReactNode>> = {
+  dashboard: <DashboardPage />,
+  bcs: <TrackPage track="bcs" />,
+  cse: <TrackPage track="cse" />,
+  analytics: <AnalyticsPage />,
   exams: <HistoryPage />,
   subjects: <SubjectsPage />,
   settings: <SettingsPage />,
@@ -64,6 +72,7 @@ function AppContent() {
             <Route element={<ExamsProvider><ExamDraftProvider><AppLayout /></ExamDraftProvider></ExamsProvider>}>
               <Route path={NEW_EXAM_PATH} element={<NewExamPage />} />
               <Route path="/exams/:id" element={<ReportPage />} />
+              <Route path="/analytics/subject/:id" element={<SubjectAnalyticsPage />} />
               <Route path="/exams/:id/edit" element={<EditExamPage />} />
               {PAGES.map(({ key, path }) => (
                 <Route key={key} path={path}

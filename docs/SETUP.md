@@ -168,3 +168,27 @@ When all pass:
     git merge --no-ff phase-6 -m "Phase 6: history and reports"
     git tag v0.6.0
     git push origin main --tags
+
+## Phase 7 upgrade and checks
+No new packages, rule changes or stored-data changes.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run dev
+
+- [ ] Dashboard (/) shows one track and one category at a time; switching never adds figures together.
+- [ ] For one category, compare exam count, accuracy (correct ÷ attempted) and aggregate score with your own calculation.
+- [ ] Average exam score (mean of each exam) differs from aggregate score when papers differ in size; both are labelled.
+- [ ] BCS and CSE pages show only their own data; each category card is separate.
+- [ ] Analytics > a subject: category switch works; topics appear only where you entered topic data.
+- [ ] A date range is compared with the equal period before it; with few exams the page says so instead of guessing.
+- [ ] Thresholds you may want to change live in src/config/analytics.ts.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-7 -m "Phase 7: dashboards and analytics"
+    git tag v0.7.0
+    git push origin main --tags

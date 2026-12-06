@@ -10,8 +10,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 3 Subjects and topics | released by owner |
 | 4 Exam defaults | released by owner |
 | 5 Exam entry | released by owner |
-| 6 History and reports | written, awaiting verification |
-| 7 Dashboards and analytics | not started |
+| 6 History and reports | released by owner |
+| 7 Dashboards and analytics | written, awaiting verification |
 | 8 Visualizations | not started |
 | 9 Weakness analysis | not started |
 | 10 Goals | not started |
@@ -72,7 +72,17 @@ Editing and deleting saved exams belong to Phase 6.
 | Edit transaction and delete against real Firestore | not run |
 | Type check of the whole app, build | not run |
 
+## Phase 7 checklist
+| Item | Status |
+| --- | --- |
+| Scoped, weighted statistics, change detection, rankings, insights | done (unit tests) |
+| Dashboard, BCS/CSE, Analytics, Subject pages with topics | written; clicked through with stand-in database, router and icons; figures cross-checked against an independent calculation |
+| Real data on your machine, type check, build | not run |
+
+Trend lines are plain SVG for now. Recharts charts and the heatmap are Phase 8; the dedicated Weakness page is Phase 9.
+
 ## Schema changes
+- Phase 7: none.
 - Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.
 - Phase 4: `examDefaults/{track}_{category}` holds five optional numbers. A saved record replaces the starting values.
