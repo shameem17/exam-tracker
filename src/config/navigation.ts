@@ -33,6 +33,8 @@ export const PAGES: readonly PageInfo[] = [
     description: 'Export and restore your data.' },
 ];
 
+export const NEW_EXAM_PATH = '/exams/new';
+
 export function getPage(key: NavKey): PageInfo {
   return PAGES.find((page) => page.key === key)!;
 }
@@ -48,6 +50,10 @@ export interface Crumb {
 }
 
 export function getBreadcrumbs(pathname: string): Crumb[] {
+  if (pathname.replace(/\/+$/, '') === NEW_EXAM_PATH) {
+    const history = getPage('exams');
+    return [{ label: 'Dashboard', path: '/' }, { label: history.label, path: history.path }, { label: 'Record exam' }];
+  }
   const page = findPage(pathname);
   if (page?.key === 'dashboard') return [{ label: page.label }];
   return [{ label: 'Dashboard', path: '/' }, { label: page?.label ?? 'Page not found' }];

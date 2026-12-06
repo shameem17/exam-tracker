@@ -8,8 +8,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 1 Foundation and authentication | released by owner |
 | 2 Design system and layout | released by owner (v0.2.0) |
 | 3 Subjects and topics | released by owner |
-| 4 Exam defaults | written, awaiting verification |
-| 5 Exam entry | not started |
+| 4 Exam defaults | released by owner |
+| 5 Exam entry | written, awaiting verification |
 | 6 History and reports | not started |
 | 7 Dashboards and analytics | not started |
 | 8 Visualizations | not started |
@@ -54,7 +54,18 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 
 Unsaved defaults warn on reload or tab close, not when switching pages inside the app.
 
+## Phase 5 checklist
+| Item | Status |
+| --- | --- |
+| Calculations, exam validation, form rules | done (unit tests) |
+| Entry form, draft keeping, review and save | written; clicked through with stand-in database, router and icons |
+| Firestore write against real rules | not run |
+| Type check of the whole app, build | not run |
+
+Editing and deleting saved exams belong to Phase 6.
+
 ## Schema changes
+- Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.
 - Phase 4: `examDefaults/{track}_{category}` holds five optional numbers. A saved record replaces the starting values.
 - Phase 3: exams gain `subjectIds` and `topicIds` (flat lists, used to block deleting used items). No exams existed, so no migration.
 - Tracks are fixed in `src/config/tracks.ts`; no `preparationTracks` documents are written.

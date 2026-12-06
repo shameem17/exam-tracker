@@ -1,7 +1,7 @@
-import { ChevronRight, Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { getBreadcrumbs } from '@/config/navigation';
+import { getBreadcrumbs, NEW_EXAM_PATH } from '@/config/navigation';
 import { Sidebar } from './Sidebar';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -74,6 +74,14 @@ export function AppLayout() {
               ))}
             </ol>
           </nav>
+
+          {pathname !== NEW_EXAM_PATH && (
+            <Link to={NEW_EXAM_PATH} aria-label="Record exam"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <Plus className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Record exam</span>
+            </Link>
+          )}
 
           <ThemeSwitcher />
         </header>

@@ -115,3 +115,30 @@ When all pass:
     git merge --no-ff phase-4 -m "Phase 4: exam defaults"
     git tag v0.4.0
     git push origin main --tags
+
+## Phase 5 upgrade and checks
+No new packages and no rule changes.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run dev
+
+Click "Record exam" in the header. Use real exams, or delete test ones afterwards in
+Firebase Console > Firestore > exams (in-app delete arrives in Phase 6).
+
+- [ ] A Daily Exam saves; the document appears in Firestore with the numbers you typed.
+- [ ] For one real paper, the obtained marks, accuracy and score % match your own calculation.
+- [ ] Combined needs two or more subjects; Full Model Test loads all active subjects.
+- [ ] Correct + wrong above total questions is refused.
+- [ ] Visit another page halfway through and return: your typing is still there.
+- [ ] Offline (browser dev tools), Save reports that nothing was saved.
+- [ ] A subject used by a saved exam can no longer be deleted, only disabled.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-5 -m "Phase 5: exam entry"
+    git tag v0.5.0
+    git push origin main --tags

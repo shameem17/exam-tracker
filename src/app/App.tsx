@@ -4,16 +4,18 @@ import { MessageScreen } from '@/components/common/screens';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { readEnv } from '@/config/readEnv';
 import { AuthProvider } from '@/features/auth/AuthContext';
+import { ExamDraftProvider } from '@/features/exams/ExamDraftProvider';
 import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import { ToastProvider } from '@/features/toast/ToastProvider';
 import { LoginPage } from '@/pages/LoginPage';
+import { NewExamPage } from '@/pages/NewExamPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SubjectsPage } from '@/pages/SubjectsPage';
 import { getServices } from '@/services/firebase/client';
 import { RouteGuard } from './guards';
-import { PAGES, type NavKey } from '@/config/navigation';
+import { NEW_EXAM_PATH, PAGES, type NavKey } from '@/config/navigation';
 
 const envResult = readEnv(import.meta.env);
 
@@ -53,7 +55,9 @@ function AppContent() {
             <Route path="/login" element={<LoginPage />} />
           </Route>
           <Route element={<RouteGuard route="private" />}>
-            <Route element={<AppLayout />}>
+            {/* The draft lives only while you are signed in. */}
+            <Route element={<ExamDraftProvider><AppLayout /></ExamDraftProvider>}>
+              <Route path={NEW_EXAM_PATH} element={<NewExamPage />} />
               {PAGES.map(({ key, path }) => (
                 <Route key={key} path={path}
                   element={BUILT_PAGES[key] ?? <PlaceholderPage page={key} />} />

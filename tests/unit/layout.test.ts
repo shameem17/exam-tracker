@@ -16,6 +16,9 @@ describe('navigation', () => {
     assert.deepEqual(getBreadcrumbs('/'), [{ label: 'Dashboard' }]);
     assert.deepEqual(getBreadcrumbs('/exams/'), [{ label: 'Dashboard', path: '/' }, { label: 'Exam History' }]);
   });
+  it('places the entry form under Exam History', () => {
+    assert.deepEqual(getBreadcrumbs('/exams/new').map((c) => c.label), ['Dashboard', 'Exam History', 'Record exam']);
+  });
   it('treats unknown paths and tracks as not found', () => {
     assert.equal(findPage('/track/other'), undefined);
     assert.equal(getBreadcrumbs('/nope').at(-1)?.label, 'Page not found');
