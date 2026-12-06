@@ -1,4 +1,3 @@
-import { BarChart3 } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadError, Loading } from '@/components/common/LoadState';
@@ -15,6 +14,7 @@ import { formatNumber } from '@/domain/calculations/exam';
 import { AnalyticsFilters } from './AnalyticsFilters';
 import { ChangeNote, Evidence, Percent, RecentExams, Section, Tile, Trend } from './parts';
 import { useAnalytics } from './useAnalytics';
+import { BarChart3 } from 'lucide-react';
 
 export type View = 'overview' | 'track' | 'full';
 

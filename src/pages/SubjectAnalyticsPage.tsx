@@ -1,4 +1,3 @@
-import { BarChart3 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadError, Loading } from '@/components/common/LoadState';
@@ -13,6 +12,7 @@ import { AnalyticsFilters } from '@/features/analytics/AnalyticsFilters';
 import { RankingTiles } from '@/features/analytics/AnalyticsView';
 import { ChangeNote, Evidence, Percent, Section, Tile, Trend } from '@/features/analytics/parts';
 import { useAnalytics } from '@/features/analytics/useAnalytics';
+import { BarChart3 } from 'lucide-react';
 
 export function SubjectAnalyticsPage() {
   const { id = '' } = useParams();
