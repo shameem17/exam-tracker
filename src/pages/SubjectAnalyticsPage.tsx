@@ -6,11 +6,13 @@ import { Card } from '@/components/ui/card';
 import { ANALYTICS } from '@/config/analytics';
 import { CATEGORIES } from '@/config/categories';
 import { subjectGroups, inScope } from '@/domain/analytics/observations';
-import { mostWrong, scoreOf, summarize } from '@/domain/analytics/summary';
+import { mostWrong, summarize } from '@/domain/analytics/summary';
 import { formatNumber } from '@/domain/calculations/exam';
 import { AnalyticsFilters } from '@/features/analytics/AnalyticsFilters';
 import { RankingTiles } from '@/features/analytics/AnalyticsView';
-import { ChangeNote, Evidence, Percent, Section, Tile, Trend } from '@/features/analytics/parts';
+import { PerformanceChart } from '@/features/analytics/charts';
+import { performanceSeries } from '@/domain/analytics/charts';
+import { ChangeNote, Evidence, Percent, Section, Tile } from '@/features/analytics/parts';
 import { useAnalytics } from '@/features/analytics/useAnalytics';
 import { BarChart3 } from 'lucide-react';
 
@@ -33,8 +35,7 @@ export function SubjectAnalyticsPage() {
     return { c, summary: summarize(g ? g.observations.filter((o) => (!query.from || o.date >= query.from) && (!query.to || o.date <= query.to)) : []) };
   });
   const topics = data.topics.filter((t) => (t.group as { subjectId?: string }).subjectId === id);
-  const points = (stat?.group.observations ?? []).filter((o) => (!query.from || o.date >= query.from) && (!query.to || o.date <= query.to))
-    .flatMap((o) => { const v = scoreOf(o); return v === null ? [] : [{ id: o.examId, label: o.date, value: v }]; });
+  const inRangeObs = (stat?.group.observations ?? []).filter((o) => (!query.from || o.date >= query.from) && (!query.to || o.date <= query.to));
   const wrong = mostWrong(topics, 3);
 
   return (
@@ -61,7 +62,8 @@ export function SubjectAnalyticsPage() {
             </div>
           </Section>
           <Section title="Trend">
-            <Card className="space-y-3 p-4"><Trend points={points} /><ChangeNote change={stat.change} /></Card>
+            <PerformanceChart title="Subject performance over time" points={performanceSeries(inRangeObs)} />
+            <Card className="p-4"><ChangeNote change={stat.change} /></Card>
           </Section>
           <Section title="Topics in this subject" note="Only topic-level results are used. Nothing is inferred from a subject total.">
             {topics.length === 0 ? <p className="text-sm text-muted-foreground">No topic-level data for this subject in this view.</p> : (

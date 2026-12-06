@@ -192,3 +192,29 @@ When all pass:
     git merge --no-ff phase-7 -m "Phase 7: dashboards and analytics"
     git tag v0.7.0
     git push origin main --tags
+
+## Phase 8 upgrade and checks
+No new packages (Recharts was already a dependency), rule changes or stored-data changes.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run dev
+
+Open Analytics with some real exams (include one with several subjects and, if you have it, topic data).
+
+- [ ] Line chart: score and accuracy points match each exam's report; hovering shows name and date.
+- [ ] Subject, stacked, donut, category, monthly and topic charts draw, in both light and dark theme.
+- [ ] "View as table" under every chart shows the same numbers the chart draws.
+- [ ] Category chart: a category with no exams shows no bar and "0 exams", not 0%.
+- [ ] Monthly chart: a month without exams is a gap, not zero.
+- [ ] Heatmap: three measures; gray days are days without data; two exams on one day show one combined value (total over total); clicking a day lists its exams.
+- [ ] Phone width: charts fit; the heatmap scrolls sideways inside its card.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-8 -m "Phase 8: visualizations"
+    git tag v0.8.0
+    git push origin main --tags

@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import type { TrackId } from '@/config/tracks';
 import {
+  categoryComparison, dailyAggregates, monthlyTrend, performanceSeries,
+} from '@/domain/analytics/charts';
+import {
   examObservations, inRange, inScope, subjectGroups, topicGroups,
 } from '@/domain/analytics/observations';
 import {
@@ -30,10 +33,14 @@ export function useAnalytics(fixedTrack?: TrackId) {
       exams: inRange(scoped, range),
       summary: summarize(inside),
       change: compare(observations, range),
+      performance: performanceSeries(inside),
+      monthly: monthlyTrend(inside),
+      days: dailyAggregates(inside),
+      categories: categoryComparison(exams, query, range),
       subjects: groupStats(subjectGroups(scoped), range),
       topics: groupStats(topicGroups(scoped, topicName), range),
     };
-  }, [scoped, query.from, query.to, syllabus.topics]);
+  }, [scoped, exams, query.track, query.type, query.source, query.from, query.to, syllabus.topics]);
 
   return {
     status: status === 'ready' && syllabus.status === 'error' ? 'error' as const : status,

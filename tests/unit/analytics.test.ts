@@ -174,3 +174,88 @@ describe('analytics address', () => {
     assert.deepEqual(lastDays('2026-03-01', 1), { from: '2026-03-01', to: '2026-03-01' });
   });
 });
+
+import {
+  answerDistribution, calendar, categoryComparison, cellValue, dailyAggregates, monthlyTrend,
+  performanceSeries, stackedCounts, topicBars,
+} from '../../src/domain/analytics/charts.ts';
+
+describe('chart data', () => {
+  const make = (day: number, correct: number, wrong: number, total = 10, month = 11) =>
+    exam(day, [sub('a', total, correct, wrong)], { date: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, totalMarks: total });
+
+  it('keeps one point per exam, even on the same day', () => {
+    const points = performanceSeries(examObservations([make(1, 5, 0), make(1, 10, 0)]));
+    assert.deepEqual(points.map((p) => [p.index, p.score, p.accuracy]), [[0, 50, 100], [1, 100, 100]]);
+  });
+  it('leaves written papers out of the stacked chart and gives them no accuracy', () => {
+    const written = exam(1, [sub('w', 0, 0, 0, { mcq: undefined, written: { totalMarks: 10, obtainedMarks: 6 } })], { type: 'subjective', scoring: undefined });
+    assert.deepEqual(stackedCounts(groupStats(subjectGroups([written]), ALL)), []);
+    assert.equal(performanceSeries(examObservations([written]))[0]!.accuracy, null);
+  });
+  it('distributes answers and drops empty slices', () => {
+    const t = summarize(examObservations([make(1, 6, 2)])).totals;
+    assert.deepEqual(answerDistribution(t)!.map((s) => [s.key, s.value, s.share]), [['correct', 6, 60], ['wrong', 2, 20], ['skipped', 2, 20]]);
+    assert.deepEqual(answerDistribution(summarize(examObservations([make(1, 10, 0)])).totals)!.map((s) => s.key), ['correct']);
+    assert.equal(answerDistribution(summarize([]).totals), null);
+  });
+  it('plots only topics with enough evidence', () => {
+    const e = [1, 2, 3].map((d) => exam(d, [sub('m', 10, 8, 2, { topicIds: ['t'] })]));
+    const few = topicBars(groupStats(topicGroups(e.slice(0, 2), (id) => id), ALL));
+    assert.deepEqual(few.items, []);
+    // 3 exams x 10 attempted = 30 >= 20
+    const enough = topicBars(groupStats(topicGroups(e, (id) => id), ALL));
+    assert.deepEqual(enough.items.map((t) => [t.name, t.attempts, t.value]), [['t', 3, 80]]);
+  });
+  it('compares categories without adding them together', () => {
+    const exams = [exam(1, [sub('a', 10, 5, 5)]), exam(2, [sub('a', 10, 10, 0)], { category: 'full' }), exam(3, [sub('a', 10, 10, 0)], { trackId: 'cse' })];
+    const bars = categoryComparison(exams, { track: 'bcs', type: '', source: '' }, ALL);
+    assert.deepEqual(bars.map((b) => [b.category, b.exams, b.accuracy]), [['daily', 1, 50], ['combined', 0, null], ['full', 1, 100]]);
+  });
+  it('builds monthly aggregates and shows empty months as gaps', () => {
+    const list = examObservations([make(5, 5, 5, 10, 9), make(6, 9, 1, 30, 9), make(3, 10, 0, 10, 12)]);
+    const months = monthlyTrend(list);
+    assert.deepEqual(months.map((m) => [m.month, m.exams]), [['2026-09', 2], ['2026-10', 0], ['2026-11', 0], ['2026-12', 1]]);
+    // Sept: 2.5 + 8.5 = 11 marks of 40; accuracy 14/20. Not the mean of the two exams.
+    assert.equal(months[0]!.score, 27.5);
+    assert.equal(months[0]!.accuracy, 70);
+    assert.deepEqual([months[1]!.score, months[1]!.accuracy], [null, null]);
+    assert.deepEqual(monthlyTrend([]), []);
+  });
+});
+
+describe('heatmap', () => {
+  const day = (d: number, correct: number, wrong: number, total: number) =>
+    exam(d, [sub('a', total, correct, wrong)], { totalMarks: total });
+  const days = dailyAggregates(examObservations([day(5, 10, 0, 10), day(5, 0, 30, 30), day(6, 2, 2, 10)]));
+  it('aggregates a day by total over total, not by averaging exams', () => {
+    const d = days.get('2026-11-05')!;
+    assert.equal(d.exams.length, 2);
+    // marks: 10 + (-15) = -5 of 40; accuracy 10 of 40 attempted
+    assert.deepEqual([d.score, d.accuracy], [-12.5, 25]);
+    assert.deepEqual([cellValue(d, 'activity'), cellValue(d, 'performance'), cellValue(d, 'accuracy')], [2, -12.5, 25]);
+  });
+  it('gives days without exams, or without questions, no value', () => {
+    assert.equal(cellValue(days.get('2026-11-07'), 'activity'), null);
+    const written = exam(8, [sub('w', 0, 0, 0, { mcq: undefined, written: { totalMarks: 10, obtainedMarks: 7 } })], { type: 'subjective', scoring: undefined });
+    const d = dailyAggregates(examObservations([written])).get('2026-11-08');
+    assert.deepEqual([cellValue(d, 'performance'), cellValue(d, 'accuracy'), cellValue(d, 'activity')], [70, null, 1]);
+  });
+  it('lays days out in whole weeks starting Saturday', () => {
+    // 2026-11-05 is a Thursday. Weeks start on Saturday (2026-10-31).
+    const cal = calendar({ from: '2026-11-05', to: '2026-11-12' }, '2026-12-01', 6);
+    assert.equal(cal.weeks.length, 2);
+    assert.deepEqual(cal.weeks[0], [null, null, null, null, null, '2026-11-05', '2026-11-06']);
+    assert.deepEqual(cal.weeks[1]!.filter(Boolean).length, 6);
+    assert.ok(cal.weeks.every((w) => w.length === 7));
+    assert.deepEqual(cal.weeks.flat().filter(Boolean).length, 8);
+  });
+  it('defaults to the last 26 weeks and caps very long ranges', () => {
+    const def = calendar({ from: '', to: '' }, '2026-12-06', 6);
+    assert.equal(def.end, '2026-12-06');
+    assert.ok(def.weeks.flat().filter(Boolean).length === 182 && !def.capped);
+    const long = calendar({ from: '2020-01-01', to: '2026-12-06' }, '2026-12-06', 6);
+    assert.ok(long.capped && long.weeks.flat().filter(Boolean).length === 371);
+    assert.equal(calendar({ from: '2026-12-10', to: '2026-12-01' }, '2026-12-06', 6).end, '2026-12-06');
+  });
+});

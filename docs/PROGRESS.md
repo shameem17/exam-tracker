@@ -11,8 +11,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 4 Exam defaults | released by owner |
 | 5 Exam entry | released by owner |
 | 6 History and reports | released by owner |
-| 7 Dashboards and analytics | written, awaiting verification |
-| 8 Visualizations | not started |
+| 7 Dashboards and analytics | released by owner |
+| 8 Visualizations | written, awaiting verification |
 | 9 Weakness analysis | not started |
 | 10 Goals | not started |
 | 11 Backup and restore | not started |
@@ -81,7 +81,18 @@ Editing and deleting saved exams belong to Phase 6.
 
 Trend lines are plain SVG for now. Recharts charts and the heatmap are Phase 8; the dedicated Weakness page is Phase 9.
 
+## Phase 8 checklist
+| Item | Status |
+| --- | --- |
+| Data for all charts and the heatmap (daily aggregates, monthly, categories) | done (unit tests) |
+| Heatmap, "view as table" fallbacks, page placement | written; clicked through with stand-in database and router |
+| The seven Recharts charts themselves | written, NOT rendered by me (Recharts is not installed in my environment); check on your machine |
+| Type check against Recharts types, build | not run |
+
+Dashboard shows the trend line and answer donut; track and analytics pages show all charts and the heatmap.
+
 ## Schema changes
+- Phase 8: none.
 - Phase 7: none.
 - Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.

@@ -12,7 +12,13 @@ import { subjectAnalyticsPath } from '@/domain/analytics/query';
 import { basisValue, mostWrong, ranking, scoreOf, type Stat } from '@/domain/analytics/summary';
 import { formatNumber } from '@/domain/calculations/exam';
 import { AnalyticsFilters } from './AnalyticsFilters';
-import { ChangeNote, Evidence, Percent, RecentExams, Section, Tile, Trend } from './parts';
+import { localDate } from '@/domain/examForm';
+import { stackedCounts, subjectBars, topicBars } from '@/domain/analytics/charts';
+import { Heatmap } from './Heatmap';
+import {
+  AnswerDonut, CategoryChart, MonthlyChart, PerformanceChart, StackedCountsChart, SubjectBarChart, TopicChart,
+} from './charts';
+import { ChangeNote, Evidence, Percent, RecentExams, Section, Tile } from './parts';
 import { useAnalytics } from './useAnalytics';
 import { BarChart3 } from 'lucide-react';
 
@@ -90,7 +96,6 @@ export function AnalyticsView({ view, fixedTrack }: { view: View; fixedTrack?: T
     id: e.id, name: e.name, date: e.date,
     score: data.inside.find((o) => o.examId === e.id)?.totals ? scoreOf(data.inside.find((o) => o.examId === e.id)!) : null,
   }));
-  const points = data.inside.flatMap((o) => { const v = scoreOf(o); return v === null ? [] : [{ id: o.examId, label: o.date, value: v }]; });
   const insights = needsAttention(data.subjects);
   const topicRank = ranking(data.topics, ANALYTICS.topicRanking);
   const wrongTopics = mostWrong(data.topics);
@@ -144,8 +149,26 @@ export function AnalyticsView({ view, fixedTrack }: { view: View; fixedTrack?: T
           </Section>
 
           <Section title="Score trend" note="Improvement or decline is judged on the score of each period.">
-            <Card className="space-y-3 p-4"><Trend points={points} /><ChangeNote change={data.change} /></Card>
+            <PerformanceChart points={data.performance} />
+            <Card className="p-4"><ChangeNote change={data.change} /></Card>
           </Section>
+
+          {view === 'overview' && (
+            <Section title="Answers"><AnswerDonut totals={summary.totals} /></Section>
+          )}
+
+          {view !== 'overview' && (
+            <Section title="Charts" note="Every chart has the same numbers in a table underneath.">
+              <div className="grid gap-4 xl:grid-cols-2">
+                <SubjectBarChart items={subjectBars(data.subjects)} />
+                <StackedCountsChart items={stackedCounts(data.subjects)} />
+                <AnswerDonut totals={summary.totals} />
+                <CategoryChart items={data.categories} />
+              </div>
+              <MonthlyChart months={data.monthly} />
+              <Heatmap days={data.days} range={data.range} today={localDate(new Date())} weekStart={ANALYTICS.heatmap.weekStart} />
+            </Section>
+          )}
 
           {view !== 'full' && (
             <Section title="Recent exams"><RecentExams rows={recent} /></Section>
@@ -187,6 +210,7 @@ export function AnalyticsView({ view, fixedTrack }: { view: View; fixedTrack?: T
                       Topics are ranked after {ANALYTICS.topicRanking.exams} attempts and {ANALYTICS.topicRanking.attempted} attempted questions each.
                     </p>
                   )}
+                  <TopicChart {...topicBars(data.topics)} />
                   <StatTable stats={data.topics} query={query} firstColumn="Topic" empty="" />
                   {wrongTopics.length > 0 && (
                     <p className="text-sm">

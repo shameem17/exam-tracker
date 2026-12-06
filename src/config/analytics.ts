@@ -6,6 +6,13 @@ export const ANALYTICS = {
   /** Improving or declining needs this many exams on each side and this large a change. */
   change: { window: 5, minExams: 3, points: 5 },
   recentExams: 5,
+  heatmap: {
+    /** Weeks shown when no dates are chosen. */
+    defaultWeeks: 26,
+    maxDays: 371,
+    /** 0 = Sunday ... 6 = Saturday. Bangladesh weeks start on Saturday. */
+    weekStart: 6,
+  },
 } as const;
 
 /** Highest first. A value belongs to the first band whose minimum it reaches. */

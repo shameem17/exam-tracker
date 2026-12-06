@@ -73,42 +73,6 @@ export function ChangeNote({ change }: { change: Change }) {
   );
 }
 
-/** A plain line of score % per exam. Interactive charts arrive in Phase 8. */
-export function Trend({ points }: { points: { id: string; label: string; value: number }[] }) {
-  if (points.length < 2) {
-    return <p className="text-sm text-muted-foreground">A trend needs at least two exams.</p>;
-  }
-  const W = 600;
-  const H = 160;
-  const low = Math.min(0, ...points.map((p) => p.value));
-  const high = Math.max(100, ...points.map((p) => p.value));
-  const x = (i: number) => 8 + (i * (W - 16)) / (points.length - 1);
-  const y = (v: number) => H - 8 - ((v - low) / (high - low)) * (H - 24);
-  const first = points[0]!;
-  const last = points[points.length - 1]!;
-  return (
-    <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" className="h-40 w-full text-primary"
-        aria-label={`Score % per exam, from ${formatNumber(first.value, '%')} on ${first.label} to ${formatNumber(last.value, '%')} on ${last.label}`}>
-        {[0, 60, 80, 100].filter((g) => g >= low && g <= high).map((g) => (
-          <g key={g} transform="translate(0 0)">
-            <line x1="0" x2={W} y1={y(g)} y2={y(g)} stroke="currentColor" className="text-border" strokeDasharray="3 4" />
-            <text x={W - 2} y={y(g) - 3} textAnchor="end" fontSize="10" fill="currentColor" className="text-muted-foreground">{g}%</text>
-          </g>
-        ))}
-        <polyline fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"
-          points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} />
-        {points.map((p, i) => (
-          <circle key={p.id} cx={x(i)} cy={y(p.value)} r="3" fill="currentColor"><title>{`${p.label}: ${formatNumber(p.value, '%')}`}</title></circle>
-        ))}
-      </svg>
-      <figcaption className="text-xs text-muted-foreground">
-        Score % of each exam, oldest to newest ({points.length} exams, {first.label} to {last.label}).
-      </figcaption>
-    </figure>
-  );
-}
-
 export function RecentExams({ rows }: { rows: { id: string; name: string; date: string; score: number | null }[] }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">No exams in this view.</p>;
   return (
