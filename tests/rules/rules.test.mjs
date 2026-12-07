@@ -121,6 +121,29 @@ describe('firestore security rules', () => {
     assert.equal(await call('DELETE', 'examDefaults/bcs_full', ADMIN), 200);
   });
 
+  it('validates goals', async () => {
+    const goal = {
+      schemaVersion: 1, trackId: 'bcs', category: 'daily', kind: 'accuracy', period: 'week',
+      scope: 'overall', target: 75, active: true, createdAt: 1, updatedAt: 1,
+    };
+    assert.equal(await call('PATCH', 'goals/g1', ADMIN, goal), 200);
+    assert.equal(await call('PATCH', 'goals/g1', ADMIN, { ...goal, target: 80, updatedAt: 2 }), 200);
+    assert.equal(await call('PATCH', 'goals/g2', ADMIN, { ...goal, kind: 'exams', target: 5, scope: 'subject', subjectId: 's1' }), 200);
+    assert.equal(await call('PATCH', 'goals/g3', ADMIN, { ...goal, kind: 'score', scope: 'topic', subjectId: 's1', topicId: 't1' }), 200);
+    const bad = [
+      { target: 0 }, { target: 101 }, { target: '75' }, { kind: 'exams', target: 2.5 }, { kind: 'exams', target: 1001 },
+      { kind: 'time' }, { period: 'year' }, { trackId: 'ssc' }, { category: 'weekly' }, { extra: 1 },
+      { scope: 'subject' }, { scope: 'overall', subjectId: 's1' }, { scope: 'topic', subjectId: 's1' },
+      { scope: 'subject', subjectId: 's1', topicId: 't1' }, { active: 'yes' },
+    ];
+    for (const change of bad) {
+      assert.equal(await call('PATCH', 'goals/bad', ADMIN, { ...goal, ...change }), 403, JSON.stringify(change));
+    }
+    // createdAt cannot be rewritten.
+    assert.equal(await call('PATCH', 'goals/g1', ADMIN, { ...goal, createdAt: 5 }), 403);
+    for (const id of ['g1', 'g2', 'g3']) assert.equal(await call('DELETE', `goals/${id}`, ADMIN), 200);
+  });
+
   it('denies unknown collections and subcollections to the admin too', async () => {
     assert.equal(await call('GET', 'anything/x', ADMIN), 403);
     assert.equal(await call('GET', 'exams/ok/private/x', ADMIN), 403);

@@ -111,10 +111,44 @@ service cloud.firestore {
         && validExamDefaults(request.resource.data);
     }
 
+    // One recurring target. Progress is computed in the app and never stored.
+    function validGoal(d) {
+      return d.keys().hasOnly([
+          'schemaVersion', 'trackId', 'category', 'kind', 'period', 'scope', 'subjectId',
+          'topicId', 'target', 'active', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll([
+          'schemaVersion', 'trackId', 'category', 'kind', 'period', 'scope',
+          'target', 'active', 'createdAt', 'updatedAt'])
+        && d.schemaVersion == 1
+        && d.trackId in ['bcs', 'cse']
+        && d.category in ['daily', 'combined', 'full']
+        && d.kind in ['exams', 'accuracy', 'score']
+        && d.period in ['week', 'month']
+        && d.scope in ['overall', 'subject', 'topic']
+        && (d.scope != 'overall' || (!('subjectId' in d) && !('topicId' in d)))
+        && (d.scope != 'subject' || (d.subjectId is string && d.subjectId.size() > 0
+          && d.subjectId.size() <= 200 && !('topicId' in d)))
+        && (d.scope != 'topic' || (d.subjectId is string && d.subjectId.size() > 0
+          && d.subjectId.size() <= 200 && d.topicId is string && d.topicId.size() > 0
+          && d.topicId.size() <= 200))
+        && d.target is number && d.target > 0
+        && (d.kind != 'exams' || (d.target is int && d.target <= 1000))
+        && (d.kind == 'exams' || d.target <= 100)
+        && d.active is bool
+        && d.createdAt is number
+        && d.updatedAt is number;
+    }
+
+    match /goals/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && validGoal(request.resource.data);
+      allow update: if isAdmin() && validGoal(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
     // Admin only. Field validation is added in the phase that introduces each collection.
     match /settings/{id}          { allow read, write: if isAdmin(); }
     match /preparationTracks/{id} { allow read, write: if isAdmin(); }
-    match /goals/{id}             { allow read, write: if isAdmin(); }
 
     // Everything else is denied.
     match /{document=**} { allow read, write: if false; }

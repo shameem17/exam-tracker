@@ -243,3 +243,31 @@ When all pass:
     git merge --no-ff phase-9 -m "Phase 9: weakness detection"
     git tag v0.9.0
     git push origin main --tags
+
+## Phase 10 upgrade and checks
+This phase changes the Firestore rules (the `goals` collection now has strict validation instead of a blanket admin rule). Nothing stored is changed, and there are no new packages.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run deploy:rules
+    npm run check:security
+    npm run test:rules        (needs Java 21+ and firebase-tools; includes the new goals test)
+    npm run dev
+
+Open **Goals & Targets**.
+
+- [ ] Saving without a target, with 2.5 exams, with 101%, or a subject goal without a subject is refused with a message.
+- [ ] Add "3 daily exams a week". Record a Daily exam today: the card shows "1 of 3", In progress. Record a Full Model Test: it does not count.
+- [ ] An accuracy goal for a topic matches the accuracy you see on the subject analytics page for the same period.
+- [ ] Pause hides progress; Resume brings it back. Edit changes the target. Delete asks first and leaves exams alone.
+- [ ] BCS and CSE goals are listed separately.
+- [ ] After `deploy:rules`, in the Firebase console Rules Playground, a write to `goals/x` with `target: 500` and `kind: accuracy` is denied.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-10 -m "Phase 10: goals and targets"
+    git tag v0.10.0
+    git push origin main --tags

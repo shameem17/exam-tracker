@@ -13,8 +13,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 6 History and reports | released by owner |
 | 7 Dashboards and analytics | released by owner |
 | 8 Visualizations | released by owner |
-| 9 Weakness analysis | written, awaiting verification |
-| 10 Goals | not started |
+| 9 Weakness analysis | released by owner |
+| 10 Goals | written, awaiting verification |
 | 11 Backup and restore | not started |
 | 12 Final QA | not started |
 
@@ -100,9 +100,19 @@ Dashboard shows the trend line and answer donut; track and analytics pages show 
 | Items with too little data are listed apart, never flagged | done (tested) |
 | Type check of the new page, build, real Firestore | not run |
 
+## Phase 10 checklist
+| Item | Status |
+| --- | --- |
+| Goal model and validation (`src/domain/models/goal.ts`) | done (unit tests) |
+| Progress per week or month, last 4 periods, by track, category, subject or topic (`src/domain/goals.ts`) | done (unit tests, week and month edges) |
+| Goals page: add, edit, pause, delete with confirmation | written; clicked through with stand-in database and router |
+| Firestore rules for `goals` (field and value validation, createdAt locked) | written, emulator test added, NOT run (needs Java and firebase-tools) |
+| Type check, build, real Firestore | not run |
+
 ## Schema changes
 - Phase 8: none.
 - Phase 9: none.
+- Phase 10: new `goals` collection with its own validation rules. Nothing existing changes, but you must run `npm run deploy:rules` or saving a goal is refused.
 - Phase 7: none.
 - Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.
