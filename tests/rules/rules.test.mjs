@@ -144,6 +144,24 @@ describe('firestore security rules', () => {
     for (const id of ['g1', 'g2', 'g3']) assert.equal(await call('DELETE', `goals/${id}`, ADMIN), 200);
   });
 
+  it('allows only a valid backup status record in settings', async () => {
+    const meta = { lastBackupAt: 1_700_000_000_000, lastBackupExamCount: 12 };
+    assert.equal(await call('PATCH', 'settings/backup', ADMIN, meta), 200);
+    assert.equal(await call('PATCH', 'settings/backup', ADMIN, { ...meta, lastBackupExamIds: ['a', 'b'] }), 200);
+    assert.equal(await call('GET', 'settings/backup', ADMIN), 200);
+    assert.equal(await call('GET', 'settings/app', ADMIN), 404);              // the access check still works
+    const bad = [
+      { extra: 1 }, { lastBackupAt: 0 }, { lastBackupAt: '1' }, { lastBackupExamCount: -1 },
+      { lastBackupExamCount: 1.5 }, { lastRestoreAt: 1_700_000_100_000 }, { lastBackupExamIds: 'a' },
+    ];
+    for (const change of bad) {
+      assert.equal(await call('PATCH', 'settings/backup', ADMIN, { ...meta, ...change }), 403, JSON.stringify(change));
+    }
+    assert.equal(await call('PATCH', 'settings/backup', ADMIN, { lastBackupAt: 1 }), 403);   // count missing
+    assert.equal(await call('PATCH', 'settings/other', ADMIN, meta), 403);                   // no other settings record
+    assert.equal(await call('DELETE', 'settings/backup', ADMIN), 200);
+  });
+
   it('denies unknown collections and subcollections to the admin too', async () => {
     assert.equal(await call('GET', 'anything/x', ADMIN), 403);
     assert.equal(await call('GET', 'exams/ok/private/x', ADMIN), 403);

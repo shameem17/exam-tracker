@@ -146,8 +146,21 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
-    // Admin only. Field validation is added in the phase that introduces each collection.
-    match /settings/{id}          { allow read, write: if isAdmin(); }
+    // Remembers when a backup file was last made. The only settings record the app writes.
+    function validBackupMeta(d) {
+      return d.keys().hasOnly(['lastBackupAt', 'lastBackupExamCount', 'lastBackupExamIds'])
+        && d.keys().hasAll(['lastBackupAt', 'lastBackupExamCount'])
+        && d.lastBackupAt is number && d.lastBackupAt > 0
+        && d.lastBackupExamCount is int && d.lastBackupExamCount >= 0
+        && (!('lastBackupExamIds' in d) || (d.lastBackupExamIds is list && d.lastBackupExamIds.size() <= 5000));
+    }
+
+    match /settings/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && id == 'backup' && validBackupMeta(request.resource.data);
+    }
+
+    // Admin only. Not used yet; field validation is added in the phase that introduces it.
     match /preparationTracks/{id} { allow read, write: if isAdmin(); }
 
     // Everything else is denied.

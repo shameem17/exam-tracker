@@ -271,3 +271,35 @@ When all pass:
     git merge --no-ff phase-10 -m "Phase 10: goals and targets"
     git tag v0.10.0
     git push origin main --tags
+
+## Phase 11 upgrade and checks
+This phase changes the Firestore rules again: `settings` is no longer a blanket admin collection. Only one record, `settings/backup`, can be written, with validation. Reading `settings/app` (the Settings page access check) still works. No stored data changes and there are no new packages.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run deploy:rules
+    npm run check:security
+    npm run test:rules        (needs Java 21+ and firebase-tools; includes the new settings test)
+    npm run dev
+
+Open **Data Backup**.
+
+- [ ] Settings page "Check access" still says your account can read the database.
+- [ ] "Download full backup" saves `exam-tracker-backup-DATE.json`; open it in a text editor and see your exams. The status line then says no exam has changed since.
+- [ ] Record or edit an exam: the status counts it as changed. After 14 days with changes, a reminder shows on the Dashboard.
+- [ ] CSV files open in Excel or Google Sheets with Bangla text readable. Check one exam's accuracy and score against its report.
+- [ ] Restore a file you edit by hand to break it (for example set "correct" above "totalQuestions"): the page refuses it and lists the problem; nothing changes.
+- [ ] Restore your own backup: everything shows as Identical and the button says "Nothing to restore".
+- [ ] In a COPY of the file (or after deleting one exam in a throwaway test), restore in "Add missing only": only the missing record is added. Run it again: nothing left to restore.
+- [ ] "Replace matching records" is locked until you have downloaded a backup in the same visit.
+- [ ] Try restoring the exam-only export from Exam History: it is accepted.
+- [ ] Try it first on a test Firebase project if you can. A restore never deletes, but "replace" overwrites.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-11 -m "Phase 11: backup and restore"
+    git tag v0.11.0
+    git push origin main --tags

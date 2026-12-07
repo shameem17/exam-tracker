@@ -14,8 +14,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 7 Dashboards and analytics | released by owner |
 | 8 Visualizations | released by owner |
 | 9 Weakness analysis | released by owner |
-| 10 Goals | written, awaiting verification |
-| 11 Backup and restore | not started |
+| 10 Goals | released by owner |
+| 11 Backup and restore | written, awaiting verification |
 | 12 Final QA | not started |
 
 ## Phase 1 checklist
@@ -109,10 +109,24 @@ Dashboard shows the trend line and answer donut; track and analytics pages show 
 | Firestore rules for `goals` (field and value validation, createdAt locked) | written, emulator test added, NOT run (needs Java and firebase-tools) |
 | Type check, build, real Firestore | not run |
 
+## Phase 11 checklist
+| Item | Status |
+| --- | --- |
+| Full JSON backup (exams, subjects, topics, defaults, goals) | done (unit tests, round trip) |
+| CSV export: exams, subject results, topic results (formula-safe, Excel-friendly) | done (unit tests) |
+| Restore: whole file validated first, nothing stored if anything is invalid | done (unit tests) |
+| Restore modes: add missing only (default) or replace; never deletes; createdAt kept; locked fields skipped | done (unit tests) |
+| Backup status and reminder (never, current, changed since; restored exams noticed) | done (unit tests) |
+| Backup page and dashboard reminder | written; clicked through with stand-in database and router |
+| Firestore rules for `settings/backup` (the one settings record) | written, emulator test added, NOT run |
+| Type check, build, real Firestore, a restore larger than one batch | not run |
+| Offline cache cleared on logout | not needed: the app uses an in-memory cache, so nothing is stored on the device |
+
 ## Schema changes
 - Phase 8: none.
 - Phase 9: none.
 - Phase 10: new `goals` collection with its own validation rules. Nothing existing changes, but you must run `npm run deploy:rules` or saving a goal is refused.
+- Phase 11: new `settings/backup` record (date of last backup file, exam count, exam ids). The blanket rule on `settings` is replaced by validation for that one record. Run `npm run deploy:rules`. No existing data changes.
 - Phase 7: none.
 - Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.
