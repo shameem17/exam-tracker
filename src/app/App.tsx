@@ -9,6 +9,7 @@ import { ExamsProvider } from '@/features/exams/ExamsProvider';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { SubjectAnalyticsPage } from '@/pages/SubjectAnalyticsPage';
+import { WeaknessPage } from '@/pages/WeaknessPage';
 import { TrackPage } from '@/pages/TrackPage';
 import { EditExamPage } from '@/pages/EditExamPage';
 import { HistoryPage } from '@/pages/HistoryPage';
@@ -33,6 +34,7 @@ const BUILT_PAGES: Partial<Record<NavKey, ReactNode>> = {
   bcs: <TrackPage track="bcs" />,
   cse: <TrackPage track="cse" />,
   analytics: <AnalyticsPage />,
+  weakness: <WeaknessPage />,
   exams: <HistoryPage />,
   subjects: <SubjectsPage />,
   settings: <SettingsPage />,

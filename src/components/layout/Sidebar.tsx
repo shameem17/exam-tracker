@@ -1,6 +1,6 @@
 import {
   BookOpen, ChartColumn, Cpu, DatabaseBackup, GraduationCap, History,
-  Landmark, LayoutDashboard, LogOut, Settings, Target,
+  Landmark, LayoutDashboard, LogOut, Settings, Target, TriangleAlert,
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink } from 'react-router';
@@ -15,6 +15,7 @@ const ICONS: Record<NavKey, typeof BookOpen> = {
   cse: Cpu,
   exams: History,
   analytics: ChartColumn,
+  weakness: TriangleAlert,
   subjects: BookOpen,
   goals: Target,
   settings: Settings,

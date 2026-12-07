@@ -5,10 +5,10 @@ import { findPage, getBreadcrumbs, PAGES } from '../../src/config/navigation.ts'
 import { parseThemePreference, resolveTheme, THEME_STORAGE_KEY } from '../../src/features/theme/theme.ts';
 
 describe('navigation', () => {
-  it('lists the nine sections in order', () => {
+  it('lists the ten sections in order', () => {
     assert.deepEqual(PAGES.map((p) => p.label), [
       'Dashboard', 'BCS Preparation', 'CSE Preparation', 'Exam History', 'Analytics',
-      'Subjects & Topics', 'Goals & Targets', 'Settings', 'Data Backup',
+      'Weakness', 'Subjects & Topics', 'Goals & Targets', 'Settings', 'Data Backup',
     ]);
     assert.equal(new Set(PAGES.map((p) => p.path)).size, PAGES.length);
   });

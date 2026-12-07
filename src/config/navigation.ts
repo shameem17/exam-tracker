@@ -1,7 +1,7 @@
 // Single source for sidebar items, page titles and breadcrumbs.
 export type NavKey =
   | 'dashboard' | 'bcs' | 'cse' | 'exams' | 'analytics'
-  | 'subjects' | 'goals' | 'settings' | 'backup';
+  | 'weakness' | 'subjects' | 'goals' | 'settings' | 'backup';
 
 export interface PageInfo {
   key: NavKey;
@@ -23,6 +23,8 @@ export const PAGES: readonly PageInfo[] = [
     description: 'Every exam you have recorded.' },
   { key: 'analytics', path: '/analytics', label: 'Analytics', phase: 7,
     description: 'Daily, Combined and Full Model Test performance, kept separate.' },
+  { key: 'weakness', path: '/weakness', label: 'Weakness', phase: 9,
+    description: 'Subjects and topics that need work, with the reason for each.' },
   { key: 'subjects', path: '/subjects', label: 'Subjects & Topics', phase: 3,
     description: 'Manage the subjects and topics of each preparation track.' },
   { key: 'goals', path: '/goals', label: 'Goals & Targets', phase: 10,

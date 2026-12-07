@@ -6,6 +6,16 @@ export const ANALYTICS = {
   /** Improving or declining needs this many exams on each side and this large a change. */
   change: { window: 5, minExams: 3, points: 5 },
   recentExams: 5,
+  weakness: {
+    /** Accuracy (or score for written papers) below this is a weak result. Matches the red band. */
+    below: 60,
+    /** Skipping at least this share of questions is flagged. */
+    highSkip: 20,
+    /** Exam scores spread (standard deviation, points) at or above this is flagged as inconsistent. */
+    spread: 15,
+    /** Not practised for this many days is noted next to a weak item. */
+    staleDays: 14,
+  },
   heatmap: {
     /** Weeks shown when no dates are chosen. */
     defaultWeeks: 26,

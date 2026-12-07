@@ -12,8 +12,8 @@ Status: `done` = verified working. `written` = code exists, not yet verified.
 | 5 Exam entry | released by owner |
 | 6 History and reports | released by owner |
 | 7 Dashboards and analytics | released by owner |
-| 8 Visualizations | written, awaiting verification |
-| 9 Weakness analysis | not started |
+| 8 Visualizations | released by owner |
+| 9 Weakness analysis | written, awaiting verification |
 | 10 Goals | not started |
 | 11 Backup and restore | not started |
 | 12 Final QA | not started |
@@ -91,8 +91,18 @@ Trend lines are plain SVG for now. Recharts charts and the heatmap are Phase 8; 
 
 Dashboard shows the trend line and answer donut; track and analytics pages show all charts and the heatmap.
 
+## Phase 9 checklist
+| Item | Status |
+| --- | --- |
+| Weakness rules (low, declining, skips, inconsistent, stale note) in `src/domain/analytics/weakness.ts` | done (unit tests, boundary cases) |
+| Thresholds in `src/config/analytics.ts`, none in components | done |
+| Weakness page, sidebar entry, link from Analytics | written; clicked through with stand-in database and router |
+| Items with too little data are listed apart, never flagged | done (tested) |
+| Type check of the new page, build, real Firestore | not run |
+
 ## Schema changes
 - Phase 8: none.
+- Phase 9: none.
 - Phase 7: none.
 - Phase 6: none.
 - Phase 5: first writes to `exams` (schemaVersion 1, raw inputs only; marks, accuracy and skipped are calculated on read). No migration.

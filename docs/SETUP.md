@@ -218,3 +218,28 @@ When all pass:
     git merge --no-ff phase-8 -m "Phase 8: visualizations"
     git tag v0.8.0
     git push origin main --tags
+
+## Phase 9 upgrade and checks
+No new packages, rule changes or stored-data changes.
+
+    npm install
+    npm test
+    npm run typecheck
+    npm run build
+    npm run dev
+
+Open **Weakness** in the sidebar with real exams recorded.
+
+- [ ] A subject with accuracy under 60% (3+ exams, 30+ attempted questions) is listed with "Low accuracy" and the same figure you see on Analytics.
+- [ ] A strong subject is not listed; the count of judged-but-unflagged subjects is shown.
+- [ ] A subject with fewer than 3 exams appears only under "without enough data".
+- [ ] Topics appear only where you recorded topic results.
+- [ ] Switching track or category changes the list; BCS and CSE are never mixed.
+- [ ] Change a limit in `src/config/analytics.ts` (`weakness`) and see the list change.
+
+When all pass:
+
+    git switch main
+    git merge --no-ff phase-9 -m "Phase 9: weakness detection"
+    git tag v0.9.0
+    git push origin main --tags

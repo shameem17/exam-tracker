@@ -5,6 +5,7 @@ import { needsAttention } from '../../src/domain/analytics/insights.ts';
 import {
   examObservations, inRange, inScope, subjectGroups, topicGroups, type Scope,
 } from '../../src/domain/analytics/observations.ts';
+import { spread, weaknessReport } from '../../src/domain/analytics/weakness.ts';
 import { compare, groupStats, mostWrong, previousRange, ranking, summarize } from '../../src/domain/analytics/summary.ts';
 import type { Exam, SubjectResult } from '../../src/domain/models/exam.ts';
 
@@ -257,5 +258,60 @@ describe('heatmap', () => {
     const long = calendar({ from: '2020-01-01', to: '2026-12-06' }, '2026-12-06', 6);
     assert.ok(long.capped && long.weeks.flat().filter(Boolean).length === 371);
     assert.equal(calendar({ from: '2026-12-10', to: '2026-12-01' }, '2026-12-06', 6).end, '2026-12-06');
+  });
+});
+
+describe('weakness detection', () => {
+  const MIN = { exams: 3, attempted: 30 };
+  const run = (exams: Exam[], today = '2026-11-30') =>
+    weaknessReport(groupStats(subjectGroups(inScope(exams, scope)), ALL), MIN, ALL, today);
+  const names = (items: { stat: { group: { name: string } } }[]) => items.map((i) => i.stat.group.name);
+
+  it('flags low and inconsistent results, keeps strong ones apart, and sets thin data aside', () => {
+    const report = run([
+      exam(1, [sub('algebra', 20, 14, 6), sub('grammar', 20, 18, 2)]),
+      exam(2, [sub('algebra', 20, 12, 8), sub('grammar', 20, 18, 2)]),
+      exam(3, [sub('algebra', 20, 8, 12), sub('grammar', 20, 17, 3)]),
+      exam(4, [sub('algebra', 20, 6, 12), sub('grammar', 20, 18, 2), sub('rare', 20, 1, 19)]),
+    ]);
+    assert.equal(report.basis, 'accuracy');
+    assert.deepEqual(names(report.weak), ['algebra']);
+    assert.deepEqual(names(report.fine), ['grammar']);
+    assert.deepEqual(names(report.insufficient.map((stat) => ({ stat }))), ['rare']);
+    const algebra = report.weak[0]!;
+    assert.equal(algebra.value, (40 * 100) / 78);                 // 40 correct of 78 attempted
+    // Scores 55, 40, 10 and 0 spread far more than 15 points; skipped share is only 2 of 80.
+    assert.deepEqual(algebra.flags.map((f) => f.id), ['low', 'inconsistent']);
+    assert.equal(report.fine[0]!.flags.length, 0);
+  });
+
+  it('flags a high skip share but does not call 60% accuracy low', () => {
+    // 10 correct, 5 wrong, 5 skipped per exam: accuracy 66.7%, skipped 25%.
+    const report = run([1, 2, 3].map((d) => exam(d, [sub('law', 20, 10, 5)])));
+    assert.equal(report.weak.length, 1);
+    assert.deepEqual(report.weak[0]!.flags.map((f) => f.id), ['skips']);
+    // Exactly 20% skipped counts (16 answered of 20, all right), so it is flagged; 17 answered is not.
+    assert.deepEqual(run([1, 2, 3].map((d) => exam(d, [sub('law', 20, 16, 0)]))).weak[0]!.flags.map((f) => f.id), ['skips']);
+    assert.equal(run([1, 2, 3].map((d) => exam(d, [sub('law', 20, 17, 0)]))).weak.length, 0);
+  });
+
+  it('flags a decline only with enough exams on both sides', () => {
+    const good = [1, 2, 3].map((d) => exam(d, [sub('hist', 20, 18, 2)]));
+    const bad = [4, 5, 6, 7, 8].map((d) => exam(d, [sub('hist', 20, 10, 2)]));
+    assert.ok(run([...good, ...bad]).weak[0]!.flags.some((f) => f.id === 'declining'));
+    assert.ok(!run([...good, ...bad.slice(0, 3)]).weak.some((w) => w.flags.some((f) => f.id === 'declining')));
+  });
+
+  it('notes stale practice and ranks by flag count, then by value', () => {
+    const report = run([1, 2, 3].map((d) => exam(d, [sub('a', 20, 6, 10), sub('b', 20, 10, 10)])), '2026-11-30');
+    assert.deepEqual(names(report.weak), ['a', 'b']);           // both low; a is lower
+    assert.equal(report.weak[0]!.daysSince, 27);
+    assert.ok(report.weak[0]!.stale);
+    assert.ok(!run([1, 2, 3].map((d) => exam(d, [sub('a', 20, 6, 10)])), '2026-11-10').weak[0]!.stale);
+  });
+
+  it('standard deviation needs two values', () => {
+    assert.equal(spread([50]), null);
+    assert.equal(spread([40, 60]), 10);
   });
 });

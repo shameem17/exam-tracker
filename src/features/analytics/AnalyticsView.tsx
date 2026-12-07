@@ -8,7 +8,7 @@ import { CATEGORIES } from '@/config/categories';
 import { NEW_EXAM_PATH, SUBJECT_ANALYTICS } from '@/config/navigation';
 import type { TrackId } from '@/config/tracks';
 import { needsAttention } from '@/domain/analytics/insights';
-import { subjectAnalyticsPath } from '@/domain/analytics/query';
+import { subjectAnalyticsPath, writeAnalyticsQuery } from '@/domain/analytics/query';
 import { basisValue, mostWrong, ranking, scoreOf, type Stat } from '@/domain/analytics/summary';
 import { formatNumber } from '@/domain/calculations/exam';
 import { AnalyticsFilters } from './AnalyticsFilters';
@@ -181,6 +181,7 @@ export function AnalyticsView({ view, fixedTrack }: { view: View; fixedTrack?: T
                   empty="No subject results in this view." />
               </Section>
               <Section title="What needs attention" note="Each statement comes straight from the numbers above, with its evidence.">
+                <Link className="text-sm font-medium text-primary underline" to={`/weakness?${new URLSearchParams({ ...writeAnalyticsQuery(query), track: query.track })}`}>Open the full weakness analysis</Link>
                 {insights.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     Nothing stands out yet. Statements appear once subjects have {ANALYTICS.subjectRanking.exams}+ exams and {ANALYTICS.subjectRanking.attempted}+ attempted questions.
