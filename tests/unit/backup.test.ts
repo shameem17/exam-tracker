@@ -128,7 +128,7 @@ describe('backup file', () => {
     const big = { app: 'exam-tracker', kind: 'backup', schemaVersion: 1, data: { subjects: [], topics: [], examDefaults: [], goals: [], exams: new Array(20_001).fill({}) } };
     const r = parseBackup(JSON.stringify(big));
     assert.equal(r.ok, false);
-    const many = { ...big, data: { ...big.data, exams: new Array(50).fill({ id: 'x' }).map((e, i) => ({ id: `e${i}` })) } };
+    const many = { ...big, data: { ...big.data, exams: new Array(50).fill({ id: 'x' }).map((_, i) => ({ id: `e${i}` })) } };
     const r2 = parseBackup(JSON.stringify(many));
     assert.equal(r2.ok, false);
     if (!r2.ok) assert.equal(r2.errors.length, 21);                // 20 shown plus "and 30 more"
